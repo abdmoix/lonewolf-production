@@ -262,8 +262,8 @@ function chip(t,on,fn){const b=mk('button',t,'chip');b.type='button';b.setAttrib
 function drawPlats(){$('plats').replaceChildren(...PLATS.map(p=>chip(p,chosen.includes(p),b=>{chosen=chosen.includes(p)?chosen.filter(x=>x!==p):[...chosen,p];b.setAttribute('aria-pressed',chosen.includes(p));keep()})))}
 async function paint(im,id,photo){try{if(!pix.has(photo))pix.set(photo,'data:image/jpeg;base64,'+(await api('photo',{id,photo})).data);im.src=pix.get(photo)}catch{im.alt='Receipt did not load'}}
 function drawPics(){$('pics').replaceChildren(...photos.map(id=>{const f=mk('figure'),im=mk('img'),b=mk('button','×');typeof id==='string'?paint(im,cur?.id,id):im.src='data:image/jpeg;base64,'+id.data;im.alt='Receipt';b.type='button';b.setAttribute('aria-label','Remove photo');b.onclick=()=>{photos=photos.filter(p=>p!==id);drawPics();keep()};f.append(im,b);return f}))}
-function mode(){const e=!!cur?.edit;$('ftitle').textContent=e?'Edit shoot':'New shoot';$('save').textContent=e?'Save changes':'Save shoot';$('cancel').textContent=e?'Cancel edit':'Back';const pl=!!cur?.plan,soon=pl&&$('date').value>today();$('later').hidden=!pl;$('save').hidden=soon;$('lockhint').hidden=admin||soon;
-  $('early').hidden=!pl;$('early').textContent=soon?'Add what you already know, such as the place and booking. Fill in the rest on the shoot day or the day after.':'Not sure about every amount yet? Use Save for later. You have until the day after the shoot.'}
+function mode(){const e=!!cur?.edit;$('ftitle').textContent=e?'Edit shoot':'New shoot';$('save').textContent=e?'Save changes':'Save shoot';$('cancel').textContent=e?'Cancel edit':'Back';const pl=!!cur?.plan,soon=!e&&$('date').value>today();$('later').hidden=!(pl||soon&&admin);$('save').hidden=soon;$('lockhint').hidden=admin||soon;
+  $('early').hidden=!(pl||soon);$('early').textContent=soon&&!pl?admin?'This date has not come yet. Save for later puts the shoot on your schedule with these details. Finish and save it on the shoot day.':'This date has not come yet, so the shoot cannot be saved. If it already happened, correct the shoot date above. The office adds upcoming shoots.':soon?'Add what you already know, such as the place and booking. Fill in the rest on the shoot day or the day after.':'Not sure about every amount yet? Use Save for later. You have until the day after the shoot.'}
 function fill(d){
   for(const i of [...TEXT,...AMT,'date'])if(d.f?.[i]!=null)$(i).value=d.f[i];
   photos=Array.isArray(d.photos)?d.photos.slice():[];chosen=Array.isArray(d.chosen)?d.chosen.slice():[];cur=d.cur||null;dateTouched=!!d.dateTouched;
@@ -290,9 +290,11 @@ $('pic').onchange=async()=>{
 const limit=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x({code:'slow'}),ms))]);
 const readForm=()=>{const v=i=>$(i).value.trim();return{content:v('content'),shoot:v('shoot'),platforms:chosen,date:$('date').value,type:$('type').value,place:v('place'),exp:Object.fromEntries(CATS.map(([k])=>[k,num($('x-'+k).value)])),adv:num($('adv').value),note:v('note')}};
 $('later').onclick=async()=>{
-  if(!ready||busy||!cur?.plan)return;const had=photos.length;busy++;$('later').disabled=$('save').disabled=true;$('later').textContent='Saving…';
-  try{await api('draft',{id:cur.plan,item:readForm()});clearForm();go('home');await load(true);say('Details saved. Finish and save the shoot from Home.'+(had?' Add the receipt photos again then.':''))}catch(x){say(x.message+(me?' Your form is still here.':''),true)}
-  busy--;$('later').disabled=false;$('later').textContent='Save for later';$('save').disabled=busy>0;
+  const fresh=!cur?.plan;if(!ready||busy||fresh&&!admin)return;if(fresh&&!$('content').value.trim()){say('Enter the content name.');$('content').focus();return}const had=photos.length;busy++;$('later').disabled=$('save').disabled=true;$('later').textContent='Saving…';
+  try{
+    if(fresh){const f=readForm(),same=(a,b)=>str(a).toLowerCase()===str(b).toLowerCase();await api('addPlans',{rows:[[f.date,me.name,f.content,f.shoot,f.place]]});const x=await api('load'),p=(x.plans||[]).find(p=>p.uid===me.id&&!p.done&&p.date===f.date&&same(p.content,f.content)&&same(p.topic,f.shoot));if(!p)throw Error('Not saved. Please try again.');cur={id:newId(),plan:p.id};keep()}
+    await api('draft',{id:cur.plan,item:readForm()});clearForm();go('home');await load(true);say((fresh?'Added to your schedule. ':'Details saved. ')+'Finish and save it from Home on the shoot day.'+(had?' Add the receipt photos again then.':''))}catch(x){say(x.message+(me?' Your form is still here.':''),true)}
+  busy--;mode();$('later').disabled=false;$('later').textContent='Save for later';$('save').disabled=busy>0;
 };
 $('s-add').onsubmit=async ev=>{
   ev.preventDefault();if(!ready||busy)return;
