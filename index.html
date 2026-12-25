@@ -10,30 +10,505 @@
 <meta name="apple-mobile-web-app-title" content="Lonewolf">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8REROfQXj3AAAAQklEQVR42u3SMRIAEBAEwV0E/v9ToYATSnwAs9FVh1Pn0Gkt6Twcx+/3YVc64DiO47952We3JE/68A9SDvrg+Cu+AEVaB14r9oeVAAAAAElFTkSuQmCC">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8REROfQXj3AAAAQklEQVR42u3SMRIAEBAEwV0E/v9ToYATSnwAs9FVh1Pn0Gkt6Twcx+/3YVc64DiO47952We3JE/68A9SDvrg+Cu+AEVaB14r9oeVAAAAAElFTkSuQmCC">
-<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;background:light-dark(#f2f2f3,#0c0c0d);color:light-dark(#111113,#f5f5f6);font:16px/1.4 system-ui,sans-serif}b{font-size:22px;font-weight:800}button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:12px;background:#1d4ed8;color:#fff}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;125,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f3,#0c0c0d);--card:light-dark(#fff,#19191b);--ink:light-dark(#111113,#f5f5f6);--soft:light-dark(#62626a,#a5a5ae);--line:light-dark(#dfdfe3,#303035);--hero:light-dark(#111113,#222226);--acc:light-dark(#1d4ed8,#86a8ff);--on:light-dark(#fff,#0c0c0d);--tint:light-dark(#e8edfc,#222b45);--bad:light-dark(#b91c1c,#ff8b85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.1;letter-spacing:-.02em}h2{font-size:18px}
+.w{max-width:640px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;border-radius:10px;font-weight:600}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.go{background:var(--acc);color:var(--on);min-height:54px;border-radius:14px;width:100%}.alt{background:var(--card)}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.soft{color:var(--soft)}small{font-size:14px}svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<b>LONEWOLF</b><span id="s">Opening the app</span><button id="r" hidden>Try again</button>
+<style>
+header{background:var(--bg)}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px 10px}
+.mark{font-weight:800;font-stretch:125%;font-size:19px;letter-spacing:-.01em}
+
+main{padding-block:8px 120px}
+main>section,form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.hero{background:var(--hero);color:#fff;border-radius:20px;padding:20px}
+.hero .soft{color:#b9b9c2}
+.tot{font-size:clamp(38px,12vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:4px 0 16px;overflow-wrap:anywhere}
+.open{display:block;width:100%;text-align:start;font-weight:400}.open .tot{display:block}.foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff2e;padding-top:14px}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{background:var(--card);border-radius:16px;padding:16px;text-align:start;display:grid;gap:2px;align-content:start;font-weight:400}.box strong{font-size:19px}.box b{font-size:17px;margin-top:10px;overflow-wrap:anywhere}.box .tag{justify-self:start;margin-top:8px}
+.pp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;text-align:start;border-radius:0;font-weight:400}.pp+.pp{border-top:1px solid var(--line)}.pp strong,.pp small{display:block;overflow-wrap:anywhere}.pp small{color:var(--soft)}.pp b{flex:none}
+details>summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;align-content:center}details[open]>summary{margin-bottom:8px}
+header #team{margin-inline-start:auto}
+.link{color:var(--acc);padding-inline:0}
+</style>
+<header><div class="w"><div class="mark">LONEWOLF</div><button id="team" class="link" hidden>Team</button><button id="me" class="link" hidden></button></div></header>
+<main class="w">
+<section id="s-home">
+<button class="hero open" id="h-open"><span class="soft" id="h-month"></span><span class="tot" id="h-total">Rs 0</span><span class="foot"><b id="h-count">0 shoots</b><span id="h-go"></span></span></button>
+<button class="go" id="h-new">Add a shoot</button>
+<div id="todo" class="card" hidden></div>
+<div id="reqs" class="card" hidden></div>
+<div class="head"><h2>Coming up</h2><button class="link" id="u-all">See all</button></div>
+<div id="u-list"></div>
+</section>
+<style>
+.list{padding:0 16px}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;width:100%;padding:14px 0;text-align:start;align-items:center;border-radius:0;font-weight:400}
+.row+.row{border-top:1px solid var(--line)}
+.day{background:var(--bg);border-radius:10px;text-align:center;padding:5px 0;font-size:13px;line-height:1.2;color:var(--soft)}.day b{display:block;font-size:19px;color:var(--ink)}
+.row strong,.row small{display:block;overflow-wrap:anywhere}.row small{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.tag{background:var(--tint);color:var(--acc);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600}
+.req{padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}.req .act{margin-top:10px}.req .act button{background:var(--bg)}.req .act .go{background:var(--acc);min-height:44px}.miss{background:light-dark(#fde4e2,#4a1d1b);color:var(--bad)}.ok{background:light-dark(#e3f3e6,#1b3b24);color:light-dark(#1c6b31,#93dba5)}.wait{background:light-dark(#fdeccf,#46330f);color:light-dark(#7a4300,#ffd48a)}
+.mem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}.mem+.mem{border-top:1px solid var(--line)}.mem small{display:block;color:var(--soft)}.mem button{background:var(--bg);flex:none;font-size:15px}
+.empty{text-align:center;padding:36px 20px;color:var(--soft)}
+input,select,textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px;font-size:16px;font-weight:400}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto;flex-wrap:nowrap;padding:3px}.scroll .chip{flex:none}
+</style>
+<section id="s-up" hidden>
+<div class="head"><h1>Upcoming shoots</h1><button class="link" id="u-back">Back</button></div>
+<p class="soft" id="u-line"></p>
+<div id="u-page" style="display:grid;gap:14px"></div>
+</section>
+<section id="s-plan" hidden>
+<h1>Schedule</h1>
+<div class="month"><button id="pprev" aria-label="Previous month">‹</button><h2 id="pname"></h2><button id="pnext" aria-label="Next month">›</button></div>
+<div class="chips scroll" id="p-f"></div>
+<div id="p-list"></div>
+<div id="p-tools" style="display:grid;gap:14px" hidden>
+<form class="card" id="p-one" novalidate style="display:grid;gap:14px"><h2>Add one shoot</h2>
+<label for="pd">Date<input id="pd" type="date"></label><label for="pu">Person<select id="pu"></select></label>
+<label for="pc">Content name<input id="pc" maxlength="100"></label><label for="pt"><span>Topic or episode <small>(optional)</small></span><input id="pt" maxlength="100"></label>
+<label for="pp"><span>Place <small>(optional)</small></span><input id="pp" maxlength="100"></label><button class="go">Add to schedule</button></form>
+<form class="card" id="p-many" novalidate style="display:grid;gap:14px"><h2>Paste a full month</h2>
+<label for="ptxt"><span>Copy the rows from Excel or Google Sheets and paste them here.<br><small>Columns in this order: Date, Person, Content, Topic, Place. Dates are day first, like 05/01/2027.</small></span><textarea id="ptxt" style="min-height:130px"></textarea></label><button class="go">Add all rows</button></form>
+</div>
+</section>
+<section id="s-months" hidden>
+<h1>Months</h1>
+<input id="q" type="search" placeholder="Search every month" aria-label="Search content, place, person or platform in every month">
+<div id="m-list" style="display:grid;gap:14px"></div>
+<div id="a-list" hidden></div>
+</section>
+<style>
+form .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.all{grid-column:1/-1}label,.lab{display:grid;gap:6px;font-weight:600;font-size:15px;align-content:start}label small{font-weight:400;color:var(--soft)}
+form .card input,form .card select,form .card textarea{background:var(--bg)}
+.sum{background:var(--hero);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sum b{font-size:26px}.sum small{display:block;color:#b9b9c2}
+.pics{display:flex;flex-wrap:wrap;gap:8px}.pics figure{margin:0;position:relative}.pics img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block;background:var(--bg)}
+.pics figure button{position:absolute;top:2px;right:2px;min-height:32px;width:32px;padding:0;background:#111113;color:#fff}
+.file{position:relative;display:grid;place-content:center;min-height:52px;border:1px dashed var(--soft);border-radius:12px}.file input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--acc)}
+</style>
+<form id="s-add" novalidate hidden>
+<div class="head" style="margin:0"><h1 id="ftitle">New shoot</h1><button type="button" class="link" id="cancel">Back</button></div>
+<div class="card">
+<h2 class="all">Content</h2>
+<label for="content" class="all">Content name<input id="content" maxlength="100" placeholder="Which content was shot"></label>
+<label for="shoot" class="all"><span>Topic or episode <small>(optional)</small></span><input id="shoot" maxlength="100" placeholder="Topic or episode name"></label>
+<div class="lab all" role="group" aria-labelledby="pl"><span id="pl">Shot for</span><div class="chips" id="plats"></div></div>
+</div>
+<div class="card">
+<h2 class="all">Shoot details</h2>
+<label for="date" class="all">Shoot date<input id="date" type="date"></label>
+<label for="type">Location type<select id="type"><option>Café</option><option>Restaurant</option><option>Outdoor</option><option>Studio</option><option>Office</option><option>House</option><option>Other</option></select></label>
+<label for="place">Place name<input id="place" maxlength="100"></label>
+</div>
+<div class="card">
+<h2 class="all">Expenses in rupees</h2>
+<label for="x-loc">Location booking<input id="x-loc" inputmode="numeric" placeholder="0"></label>
+<label for="x-travel">Travel<input id="x-travel" inputmode="numeric" placeholder="0"></label>
+<label for="x-food">Food<input id="x-food" inputmode="numeric" placeholder="0"></label>
+<label for="x-props">Props<input id="x-props" inputmode="numeric" placeholder="0"></label>
+<label for="x-gear">Equipment rent<input id="x-gear" inputmode="numeric" placeholder="0"></label>
+<label for="x-other">Other<input id="x-other" inputmode="numeric" placeholder="0"></label>
+<label for="adv" class="all"><span>Budget received from office <small>(if any)</small></span><input id="adv" inputmode="numeric" placeholder="0"></label>
+</div>
+<div class="card">
+<h2 class="all">Notes and receipts</h2>
+<label for="note" class="all">Notes<textarea id="note" maxlength="600"></textarea></label>
+<div class="all" id="picbox" hidden><div class="pics" id="pics"></div><label class="file" for="pic" style="margin-top:8px"><span id="piclabel">Add receipt photos</span><input id="pic" type="file" accept="image/*" multiple></label></div>
+</div>
+<div class="sum"><span>Total<small id="bal"></small></span><b id="total">Rs 0</b></div>
+<p class="soft" id="early" hidden></p>
+<button type="button" class="alt" id="later" style="min-height:54px;border-radius:14px" hidden>Save for later</button>
+<button class="go" id="save">Save shoot</button>
+<p class="soft" id="lockhint" style="text-align:center;font-size:14px">Check it once. After saving, only the office can allow a change.</p>
+</form>
+<style>
+.month{display:flex;align-items:center;justify-content:space-between}.month button{background:var(--card);width:48px;font-size:22px;padding:0}
+.bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}.bar span{overflow-wrap:anywhere}.bar i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(var(--acc),var(--acc)) no-repeat var(--bg);background-size:var(--v) 100%}
+</style>
+<section id="s-month" hidden>
+<div class="head"><h1 id="mname"></h1><button class="link" id="m-back">Back</button></div>
+<div class="hero"><p class="soft" id="r-who">Total spent</p><div class="tot" id="r-total" style="margin-bottom:4px">Rs 0</div><p class="soft" id="r-line"></p></div>
+<button class="go" id="pdf" hidden>Download PDF</button>
+<div id="crew" hidden></div>
+<div id="missed" class="card" hidden></div>
+<div class="head"><h2>Shoots done</h2></div>
+<div id="r-list"></div>
+<details id="where"><summary>Where the money went</summary><div id="bars" style="display:grid;gap:14px"></div></details>
+</section>
+<section id="s-team" hidden>
+<h1>Team</h1>
+<p class="soft" id="t-help"></p>
+<div class="card list" id="t-list"></div>
+<form class="card" id="t-add" novalidate style="display:grid;gap:14px" hidden><h2>Add a person</h2>
+<label for="un">Name<input id="un" maxlength="60" autocomplete="off"></label>
+<label for="ur">Role<select id="ur"><option value="employee">Employee</option><option value="admin">Admin</option></select></label>
+<label for="ue"><span>Email <small>(their PIN is sent here. Admins also get reports)</small></span><input id="ue" type="email" maxlength="120" autocomplete="off"></label>
+<button class="go" id="us">Add and create PIN</button></form>
+</section>
+</main>
+<style>
+#tabs{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs .w{display:grid;grid-template-columns:repeat(3,1fr);padding-inline:4px}
+#tabs button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--soft);padding:9px 2px 8px;border-radius:0}#tabs svg{width:25px;height:25px}
+#tabs button[aria-current=page]{color:var(--acc)}
+#toast{position:fixed;inset:auto 16px 88px;max-width:608px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:10px}#toast button{flex:none}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:20px;width:min(94vw,560px);max-height:88vh}dialog::backdrop{background:#0009}
+.det{padding:20px;display:grid;gap:14px}dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;text-align:end;overflow-wrap:anywhere}dl .t{font-weight:700;color:var(--ink)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}.act button{background:var(--card)}.del{color:var(--bad)}
+</style>
+<nav id="tabs" aria-label="Main"><div class="w">
+<button data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Schedule</button>
+<button data-t="months"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></svg>Months</button>
+</div></nav>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="tx">OK</button></div>
+<dialog id="nd" aria-labelledby="nt"><form class="det" id="nf" novalidate><div class="mark">LONEWOLF</div><h1 id="nt">Sign in</h1><label for="nn">Name<input id="nn" autocomplete="username" maxlength="60" autocapitalize="words"></label><label for="np">6-digit PIN<input id="np" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></label><p id="nerr" role="alert" class="del" hidden></p><button class="go" id="ns">Sign in</button></form></dialog>
+<dialog id="dlg" aria-label="Shoot details"><div class="det" id="det"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
-// Opens the app. The app itself and all data stay in the office Google account.
 {
-const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',KEY='lw-page';
-const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
-const fetchPage=async()=>{
-  const r=await fetch(SERVER,{method:'POST',body:JSON.stringify({fn:'page',a:[]})}),x=await r.json();
-  if(!x.html||!x.html.includes('</html>'))throw Error();
-  try{localStorage.setItem(KEY,x.html)}catch{}
-  return x.html;
+const $=i=>document.getElementById(i);
+const CATS=[['loc','Location booking'],['travel','Travel'],['food','Food'],['props','Props'],['gear','Equipment rent'],['other','Other']];
+const PLATS=['YouTube','Instagram','TikTok','Facebook','Brand ad','Other'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const num=v=>Math.min(1e9,Math.max(0,Math.round(Number(String(v??'').replace(/[^\d.]/g,''))||0)));
+const cs=n=>Math.round(n).toLocaleString('en-US'),rs=n=>'Rs '+cs(n);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const str=v=>v==null?'':String(v);
+const sumOf=e=>CATS.reduce((s,[k])=>s+num(e.exp?.[k]),0);
+const total=es=>es.reduce((s,e)=>s+sumOf(e),0);
+const name=e=>str(e.content)||str(e.shoot)||'Untitled';
+const topic=e=>e.content?str(e.shoot):'';
+const plats=e=>Array.isArray(e.platforms)?e.platforms.map(str):[];
+const dmy=s=>str(s).split('-').reverse().join('/');
+const shoots=n=>n+(n===1?' shoot':' shoots');
+const mk=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const TEXT=['content','shoot','type','place','note'],AMT=[...CATS.map(c=>'x-'+c[0]),'adv'];
+
+let me=null,token='',owner=false,admin=false,ready=false,busy=0,timer,loading=false,sig='';
+let cur=null,photos=[],chosen=[],dateTouched=false;
+const pix=new Map();
+let month=today().slice(0,7),pmonth=month,who='',tab='home',back='home';
+const people=new Map();let team=[],rowsAll=[],plans=[],appUrl='',pf='All';
+const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec';
+const call=(fn,...a)=>!window.google?.script?fetch(SERVER,{method:'POST',body:JSON.stringify({fn,a})}).then(r=>r.json()):new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+const store=(k,v)=>{try{v===undefined?0:v?localStorage.setItem(k,v):localStorage.removeItem(k);return localStorage.getItem(k)}catch{return null}};
+async function api(action,data){
+  let x;try{x=await limit(call('api',token,action,data),45000)}catch{throw Error('Check your internet and try again.')}
+  if(x?.signedOut){signOut();throw Error('Please sign in again.')}
+  if(!x||x.error)throw Error(x?.error||'Please try again.');
+  return x;
+}
+function say(t,stay){clearTimeout(timer);$('msg').textContent=t||'';$('toast').hidden=!t;if(t&&!stay)timer=setTimeout(()=>say(''),6000)}
+$('tx').onclick=()=>say('');
+const TOP={up:'home',add:'home',month:'months'};
+function go(t){tab=t;for(const n of ['home','up','plan','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>go(b.dataset.t);
+const openMonth=(m,from)=>{month=m;who='';back=from;$('where').open=false;render();go('month')};
+$('team').onclick=()=>go('team');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
+$('m-back').onclick=()=>{if(who&&admin){who='';render();scrollTo(0,0)}else go(back==='home'?'home':'months')};
+
+/* ---- form ---- */
+const draft=()=>({who:me?.id,f:Object.fromEntries([...TEXT,...AMT,'date'].map(i=>[i,$(i).value])),photos:photos.filter(p=>typeof p==='string'),chosen,cur,dateTouched});
+const keep=()=>{if(me)store('lw-draft',JSON.stringify(draft()))};
+function totals(){
+  const t=CATS.reduce((s,[k])=>s+num($('x-'+k).value),0),a=num($('adv').value);
+  $('total').textContent=rs(t);$('bal').textContent=!a?'':a>=t?rs(a-t)+' to return':rs(t-a)+' paid by you';
+}
+function chip(t,on,fn){const b=mk('button',t,'chip');b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>fn(b);return b}
+function drawPlats(){$('plats').replaceChildren(...PLATS.map(p=>chip(p,chosen.includes(p),b=>{chosen=chosen.includes(p)?chosen.filter(x=>x!==p):[...chosen,p];b.setAttribute('aria-pressed',chosen.includes(p));keep()})))}
+async function paint(im,id,photo){try{if(!pix.has(photo))pix.set(photo,'data:image/jpeg;base64,'+(await api('photo',{id,photo})).data);im.src=pix.get(photo)}catch{im.alt='Receipt did not load'}}
+function drawPics(){$('pics').replaceChildren(...photos.map(id=>{const f=mk('figure'),im=mk('img'),b=mk('button','×');typeof id==='string'?paint(im,cur?.id,id):im.src='data:image/jpeg;base64,'+id.data;im.alt='Receipt';b.type='button';b.setAttribute('aria-label','Remove photo');b.onclick=()=>{photos=photos.filter(p=>p!==id);drawPics();keep()};f.append(im,b);return f}))}
+function mode(){const e=!!cur?.edit;$('ftitle').textContent=e?'Edit shoot':'New shoot';$('save').textContent=e?'Save changes':'Save shoot';$('cancel').textContent=e?'Cancel edit':'Back';const pl=!!cur?.plan,soon=pl&&$('date').value>today();$('later').hidden=!pl;$('save').hidden=soon;$('lockhint').hidden=admin||soon;
+  $('early').hidden=!pl;$('early').textContent=soon?'Add what you already know, such as the place and booking. Fill in the rest on the shoot day or the day after.':'Not sure about every amount yet? Use Save for later. You have until the day after the shoot.'}
+function fill(d){
+  for(const i of [...TEXT,...AMT,'date'])if(d.f?.[i]!=null)$(i).value=d.f[i];
+  photos=Array.isArray(d.photos)?d.photos.slice():[];chosen=Array.isArray(d.chosen)?d.chosen.slice():[];cur=d.cur||null;dateTouched=!!d.dateTouched;
+  if(!dateTouched&&!cur?.edit)$('date').value=today();
+  mode();drawPics();drawPlats();totals();
+}
+function clearForm(){fill({f:{...Object.fromEntries([...TEXT,...AMT].map(i=>[i,''])),type:'Café',date:today()}});keep()}
+$('s-add').addEventListener('input',e=>{if(e.target.id==='pic')return;if(e.target.id==='date'){dateTouched=true;mode()}totals();keep()});
+for(const i of AMT)$(i).addEventListener('blur',()=>{const n=num($(i).value);$(i).value=n?cs(n):'';keep()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&!dateTouched&&!cur?.edit)$('date').value=today()});
+$('cancel').onclick=()=>{if(cur?.edit){clearForm();go('month')}else go('home')};
+async function shrink(file){
+  const im=new Image(),u=URL.createObjectURL(file);
+  try{im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise((r,x)=>c.toBlob(b=>b?r(b):x(Error()),'image/jpeg',.8))}
+  finally{URL.revokeObjectURL(u)}
+}
+
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+$('pic').onchange=async()=>{
+  const fs=[...$('pic').files];$('pic').value='';busy++;$('save').disabled=true;
+  for(const f of fs){if(photos.length>=10){say('You can add up to 10 photos.');break}try{photos.push({data:await b64(await shrink(f))});drawPics()}catch{say('This photo could not be read. Try another one.')}}
+  busy--;$('save').disabled=!ready||busy>0;
 };
-const show=h=>{document.open();document.write(h.replace('<head>','<head>'+HEAD));document.close()};
-const HEAD=[...document.querySelectorAll('meta[name],link')].filter(e=>e.name!=='viewport').map(e=>e.outerHTML).join('');
-const start=()=>{
-  document.getElementById('r').hidden=true;document.getElementById('s').textContent='Opening the app';
-  const old=get();
-  if(old){show(old);setTimeout(()=>fetchPage().catch(()=>{}),2000)}
-  else fetchPage().then(show).catch(()=>{document.getElementById('s').textContent='Could not open. Check your internet.';document.getElementById('r').hidden=false});
+const limit=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x({code:'slow'}),ms))]);
+const readForm=()=>{const v=i=>$(i).value.trim();return{content:v('content'),shoot:v('shoot'),platforms:chosen,date:$('date').value,type:$('type').value,place:v('place'),exp:Object.fromEntries(CATS.map(([k])=>[k,num($('x-'+k).value)])),adv:num($('adv').value),note:v('note')}};
+$('later').onclick=async()=>{
+  if(!ready||busy||!cur?.plan)return;const had=photos.length;busy++;$('later').disabled=$('save').disabled=true;$('later').textContent='Saving…';
+  try{await api('draft',{id:cur.plan,item:readForm()});clearForm();go('home');await load(true);say('Details saved. Finish and save the shoot from Home.'+(had?' Add the receipt photos again then.':''))}catch(x){say(x.message+(me?' Your form is still here.':''),true)}
+  busy--;$('later').disabled=false;$('later').textContent='Save for later';$('save').disabled=busy>0;
 };
-document.getElementById('r').onclick=start;addEventListener('load',start);
+$('s-add').onsubmit=async ev=>{
+  ev.preventDefault();if(!ready||busy)return;
+  if(!dateTouched&&!cur?.edit)$('date').value=today();
+  if(!$('content').value.trim()){say('Enter the content name.');$('content').focus();return}
+  if(!chosen.length){say('Choose what it was shot for, such as YouTube or Instagram.');$('plats').firstChild.focus();return}
+  const need=[['date','Choose the shoot date.'],['place','Enter the place name.']].find(([i])=>!$(i).value.trim());
+  if(need){say(need[1]);$(need[0]).focus();return}
+  const exp=Object.fromEntries(CATS.map(([k])=>[k,num($('x-'+k).value)]));
+  if(!CATS.some(([k])=>exp[k])){say('Enter at least one expense.');$('x-loc').focus();return}
+  if(!cur){cur={id:newId()};keep()}
+  const e={id:cur.id,...readForm(),photos,plan:cur.plan||''};
+  busy++;$('save').disabled=true;$('save').textContent='Saving…';
+  try{
+    await api('save',{item:e,edit:!!cur.edit});month=e.date.slice(0,7);clearForm();go('home');await load(true);say('Saved: '+e.content+', '+rs(sumOf(e)));
+  }catch(x){say(x.message+(me?' Your form is still here.':''),true)}
+  busy--;$('save').disabled=busy>0;mode();
+};
+
+/* ---- lists ---- */
+const all=()=>rowsAll;
+const inMonth=m=>all().filter(e=>str(e.date).startsWith(m));
+const pick=()=>inMonth(month).filter(e=>!who||e.uid===who);
+const label=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
+const step=n=>{const d=new Date(+pmonth.slice(0,4),+pmonth.slice(5)-1+n,1);pmonth=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
+$('q').oninput=()=>render();
+function row(e){
+  const b=mk('button',null,'row'),d=mk('span',null,'day'),m=mk('span'),t=mk('span',null,'tags');
+  d.append(mk('b',str(e.date).slice(8,10)),(MON[+str(e.date).slice(5,7)-1]||'').slice(0,3));
+  m.append(mk('strong',name(e)),mk('small',[topic(e),e.place,admin?e.by:''].filter(Boolean).map(str).join(' · ')));
+  for(const p of plats(e))t.append(mk('span',p,'tag'));if(e.open)t.append(mk('span','Edit allowed','tag wait'));else if(e.req)t.append(mk('span','Edit requested','tag wait'));if(t.children.length)m.append(t);
+  b.append(d,m,mk('strong',rs(sumOf(e))));b.onclick=()=>show(e);return b;
+}
+function list(box,es,none){const c=mk('div',null,es.length?'card list':'card empty');es.length?c.append(...es.map(row)):c.textContent=ready?none:'Loading shoots…';box.replaceChildren(c)}
+function group(es,f){const m=new Map();for(const e of es){const k=f(e)||'Not set';m.set(k,(m.get(k)||0)+sumOf(e))}return [...m].sort((a,b)=>b[1]-a[1])}
+const groups=es=>[['By expense',CATS.map(([k,l])=>[l,es.reduce((s,e)=>s+num(e.exp?.[k]),0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])],['By content',group(es,name)],['By platform',group(es,e=>plats(e).join(' + '))]];
+const waiting=m=>plans.filter(p=>str(p.date).startsWith(m)&&!p.done&&p.date<=today()&&(!who||p.uid===who));
+const lost=ps=>ps.filter(p=>state(p)[0]==='Missed').length;
+function drawMonths(){
+  const now=today().slice(0,7),keepWho=who;who='';
+  const ms=[...new Set([now,...all().map(e=>str(e.date).slice(0,7)),...plans.filter(p=>!p.done&&p.date<=today()).map(p=>str(p.date).slice(0,7))])].filter(m=>/^\d{4}-\d\d$/.test(m)).sort().reverse();
+  $('m-list').replaceChildren(...[...new Set(ms.map(m=>m.slice(0,4)))].flatMap(y=>{const g=mk('div',null,'boxes');
+    g.append(...ms.filter(m=>m.startsWith(y)).map(m=>{const es=inMonth(m),n=lost(waiting(m)),b=mk('button',null,'box');b.append(mk('strong',MON[+m.slice(5)-1]),mk('span',shoots(es.length)+(m===now?' so far':''),'soft'),mk('b',rs(total(es))));if(n)b.append(mk('span',n+' missed','tag miss'));b.onclick=()=>openMonth(m,'months');return b}));
+    return [mk('h2',y),g]}));
+  who=keepWho;
+}
+function drawMonth(){
+  const es=pick(),t=total(es),wait=waiting(month),n=lost(wait),inM=inMonth(month),names=new Map();
+  for(const p of waiting(month))names.set(p.uid,str(p.name));for(const e of inM)names.set(e.uid,people.get(e.uid)||str(e.by));for(const u of team)if(u.active&&u.role==='employee'||names.has(u.id))names.set(u.id,u.name);
+  const whoName=who?names.get(who)||people.get(who)||'':'';
+  $('mname').textContent=whoName||label(month);$('r-who').textContent=whoName?label(month)+', total spent':'Total spent';$('m-back').textContent=whoName?'Whole month':'Back';
+  $('r-total').textContent=rs(t);$('r-line').textContent=(es.length?shoots(es.length)+', average '+rs(t/es.length):'No shoots entered')+(n?', '+n+' missed':'');
+  $('pdf').hidden=!es.length;$('pdf').textContent=whoName?'Download PDF for '+whoName:'Download month PDF';
+  const cr=$('crew');cr.hidden=!(admin&&!who&&names.size);
+  if(!cr.hidden){const c=mk('div',null,'card list');c.append(...[...names].map(([u,nm])=>[u,nm,inM.filter(e=>e.uid===u),lost(waiting(month).filter(p=>p.uid===u))]).sort((a,b)=>total(b[2])-total(a[2])).map(([u,nm,x,k])=>{const b=mk('button',null,'pp'),l=mk('span');l.append(mk('strong',nm),mk('small',shoots(x.length)+(k?', '+k+' missed':'')));b.append(l,mk('b',rs(total(x))));b.onclick=()=>{who=u;$('where').open=false;render();scrollTo(0,0)};return b}));
+    const h=mk('h2','Report by person');h.style.margin='8px 0 14px';cr.replaceChildren(h,c)}
+  const mc=$('missed');mc.hidden=!wait.length;mc.replaceChildren(mk('h2','Not entered: '+wait.length),...wait.map(planRow));
+  list($('r-list'),es,'No shoots entered in this month.');
+  $('where').hidden=!es.length;
+  $('bars').replaceChildren(...(es.length?groups(es):[]).map(([n,rows])=>{const c=mk('div',null,'card bars'),mx=rows[0]?.[1]||1;c.append(mk('h2',n),...rows.map(([l,v])=>{const r=mk('div',null,'bar'),i=mk('i');i.style.setProperty('--v',v/mx*100+'%');r.append(mk('span',l),mk('b',rs(v)),i);return r}));return c}));
+}
+function render(){
+  const now=today().slice(0,7),a=all(),h=inMonth(now);
+  $('h-month').textContent=label(now);$('h-total').textContent=rs(total(h));$('h-count').textContent=shoots(h.length);$('h-go').textContent='Open '+MON[+now.slice(5)-1]+' ›';
+  const q=$('q').value.trim().toLowerCase();$('m-list').hidden=!!q;$('a-list').hidden=!q;
+  if(q)list($('a-list'),a.filter(e=>[e.content,e.shoot,e.place,e.by,e.type,...plats(e)].map(str).join(' ').toLowerCase().includes(q)),'No shoots match this search.');
+  const rq=admin?a.filter(e=>e.req&&!e.open):[];$('reqs').hidden=!rq.length;
+  $('reqs').replaceChildren(mk('h2','Edit requests'),...rq.map(e=>{const d=mk('div',null,'req'),act=mk('div',null,'act'),no=mk('button','Reject'),ok=mk('button','Allow edit','go');d.append(mk('strong',str(e.by)+': '+name(e)+', '+rs(sumOf(e))),mk('p',str(e.req),'soft'));no.onclick=()=>change('decide',{id:e.id,allow:false},'Request rejected. The shoot stays locked.');ok.onclick=()=>change('decide',{id:e.id,allow:true},str(e.by)+' can now edit this shoot once.');act.append(no,ok);d.append(act);return d}));
+  drawTeam(a);drawPlans();drawMonths();drawMonth();
+}
+/* Deletes the whole event: the saved shoot, its receipts and its place on the schedule. */
+function dropEvent(e,p){
+  const D=$('det'),y=mk('button','Delete event','alt del'),c=mk('button','Cancel','go'),t=e?name(e):str(p.content),n=e?.photos?.length;
+  D.replaceChildren(mk('h1','Delete '+t+'?'),mk('p',(e?'The saved shoot of '+rs(sumOf(e))+(n?', its receipts':'')+(p?' and its place on the schedule':'')+' will be deleted':'It will be removed from the schedule')+' for everyone. This cannot be undone.','soft'),y,c);
+  y.onclick=async()=>{$('dlg').close();if(e&&cur?.id===e.id||p&&cur?.plan===p.id)clearForm();say('Deleting…',true);
+    try{if(p)await api('removePlan',{id:p.id});if(e)await api('remove',{id:e.id});await load(true);say(t+' is deleted.')}catch(x){await load(true).catch(()=>{});say(x.message+(me?' Open it and delete it again.':''),true)}};
+  c.onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+}
+async function change(a,d,ok){say('Saving…',true);try{const x=await api(a,d);if(x.token){token=x.token;store('lw-token',token)}await load(true);say(typeof ok==='function'?ok(x):ok,typeof ok==='function')}catch(x){say(x.message,true)}}
+const addDays=(day,n)=>{const [y,m,d]=day.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const state=p=>p.done?(p.late?['Entered late','wait']:['Entered','ok']):p.date<addDays(today(),-1)?['Missed','miss']:p.date<today()?['Last day','wait']:p.date===today()?['Today','']:p.date===addDays(today(),1)?['Tomorrow','']:['Upcoming',''];
+const act1=p=>p.date>today()?'Add details':p.draft?'Finish and save':'Enter expenses';
+function enter(p){const d=p.draft||{};fill({f:{...Object.fromEntries(AMT.map(i=>[i,''])),...Object.fromEntries(CATS.map(([k])=>['x-'+k,num(d.exp?.[k])?cs(num(d.exp[k])):''])),adv:num(d.adv)?cs(num(d.adv)):'',note:str(d.note),type:str(d.type)||'Café',content:str(d.content)||str(p.content),shoot:d.content!=null?str(d.shoot):str(p.topic),place:str(d.place)||str(p.place),date:p.date},chosen:d.platforms||[],cur:{id:newId(),plan:p.id},dateTouched:true});keep();$('dlg').close();go('add')}
+function planRow(p){
+  const b=mk('button',null,'row'),d=mk('span',null,'day'),m=mk('span'),t=mk('span',null,'tags'),[s,c]=state(p);
+  d.append(mk('b',str(p.date).slice(8,10)),(MON[+str(p.date).slice(5,7)-1]||'').slice(0,3));
+  m.append(mk('strong',str(p.content)),mk('small',[p.topic,p.place,admin?p.name:''].filter(Boolean).map(str).join(' · ')));
+  t.append(mk('span',s,'tag '+c));t.style.marginTop=0;b.append(d,m,t);b.onclick=()=>showPlan(p);return b;
+}
+function drawPlans(){
+  const mine=plans.filter(p=>p.uid===me?.id&&!p.done&&p.date<=addDays(today(),1)&&(p.date>=addDays(today(),-1)||str(p.date).startsWith(today().slice(0,7))));$('todo').hidden=!mine.length;
+  $('todo').replaceChildren(mk('h2','Shoots to enter'),...mine.map(p=>{const d=mk('div',null,'req'),b=mk('button',act1(p),'go'),s=state(p)[0];d.append(mk('strong',str(p.content)),mk('p',dmy(p.date)+(p.place?', '+p.place:'')+(s==='Tomorrow'?'. Day 1 of 3: add what you already know.':s==='Today'?'. Day 2 of 3: shoot day.':s==='Last day'?'. Day 3 of 3: last day to fill it.':'. The 3 days are over. The office has been told.')+(p.draft?' Details saved.':''),'soft'),b);b.style.cssText='min-height:44px;margin-top:10px';b.onclick=()=>enter(p);return d}));
+  const up=plans.filter(p=>!p.done&&p.date>=today()),box=ps=>{const c=mk('div',null,ps.length?'card list':'card empty');ps.length?c.append(...ps.map(planRow)):c.textContent=ready?'No upcoming shoots.'+(admin?' Add them in Schedule.':''):'Loading shoots…';return c};
+  const next=up.filter(p=>!mine.includes(p));$('u-all').hidden=!up.length;$('u-list').replaceChildren(box(next.slice(0,3)));if(!next.length&&up.length)$('u-list').firstChild.textContent='Nothing else is planned yet.';$('u-line').textContent=up.length?shoots(up.length)+' from today onward':'';
+  $('u-page').replaceChildren(...(up.length?[...new Set(up.map(p=>str(p.date).slice(0,7)))].flatMap(m=>[mk('h2',label(m)),box(up.filter(p=>str(p.date).startsWith(m)))]):[box([])]));
+  $('p-tools').hidden=!admin;$('pname').textContent=label(pmonth);
+  const keepP=$('pu').value;$('pu').replaceChildren(...team.filter(u=>u.active).map(u=>new Option(u.name,u.name)));if(keepP)$('pu').value=keepP;
+  const ps=plans.filter(p=>str(p.date).startsWith(pmonth)&&(pf==='All'||(pf==='Missed'?state(p)[0]==='Missed':!p.done&&p.date>=today()))),c=mk('div',null,ps.length?'card list':'card empty');
+  ps.length?c.append(...ps.map(planRow)):c.textContent=!ready?'Loading schedule…':pf==='Missed'?'No missed entries in this month.':admin?'Nothing here yet. Add a shoot or paste the full month below.':'No shoots planned for you in this month.';
+  $('p-list').replaceChildren(c);
+}
+$('p-f').append(...['All','Coming up','Missed'].map(p=>chip(p,p==='All',b=>{pf=p;for(const x of $('p-f').children)x.setAttribute('aria-pressed',x===b);drawPlans()})));
+$('pprev').onclick=()=>step(-1);$('pnext').onclick=()=>step(1);
+function showPlan(p){
+  const D=$('det'),l=mk('dl'),c=mk('div',null,'card'),add=(k,v)=>{if(v)l.append(mk('dt',k),mk('dd',str(v)))};
+  add('Status',state(p)[0]);add('Topic',p.topic);add('Date',dmy(p.date));add('Place',p.place);add('Person',p.name);if(!p.done)add('Fill by',dmy(addDays(p.date,1)))
+  c.append(l);D.replaceChildren(mk('h1',str(p.content)),c);
+  if(p.uid===me.id&&!p.done){const b=mk('button',act1(p),'go');b.onclick=()=>enter(p);D.append(b)}
+  if(p.done){const e=rowsAll.find(e=>e.plan===p.id);if(e){const b=mk('button','Open the saved shoot','alt');b.onclick=()=>{$('dlg').close();show(e)};D.append(b)}}
+  if(admin){const de=mk('button','Delete event','alt del');de.onclick=()=>dropEvent(rowsAll.find(e=>e.plan===p.id),p);D.append(de)}
+  const cl=mk('button','Close','go');cl.onclick=()=>$('dlg').close();D.append(cl);$('dlg').showModal();$('dlg').scrollTop=0;
+}
+const added=x=>x.added+(x.added===1?' shoot':' shoots')+' added to the schedule.'+(x.skipped?' '+x.skipped+' already there, skipped.':'');
+$('p-one').onsubmit=async ev=>{ev.preventDefault();const d=$('pd').value;await change('addPlans',{rows:[[d,$('pu').value,$('pc').value,$('pt').value,$('pp').value]]},x=>{if(d)pmonth=d.slice(0,7);$('pc').value=$('pt').value=$('pp').value='';render();return added(x)})};
+$('p-many').onsubmit=async ev=>{ev.preventDefault();await change('addPlans',{text:$('ptxt').value},x=>{$('ptxt').value='';return added(x)})};
+function contact(u){
+  const D=$('det'),l=mk('label','Email'),i=mk('input'),s=mk('button','Save','go'),c=mk('button','Cancel','alt');l.htmlFor=i.id='ke';i.type='email';i.value=u.email||'';l.append(i);D.replaceChildren(mk('h1',u.name),l,s,c);
+  s.onclick=()=>{const e=i.value;$('dlg').close();change('setEmail',{id:u.id,email:e},u.name+' updated.'+(e.trim()?' To email them a PIN, press New PIN.':''))};c.onclick=()=>$('dlg').close();$('dlg').showModal();
+}
+function dropUser(u){
+  const D=$('det'),y=mk('button','Delete '+u.name,'alt del'),c=mk('button','Cancel','go'),n=plans.filter(p=>p.uid===u.id&&!p.done&&p.date>=addDays(today(),-1)).length;
+  D.replaceChildren(mk('h1','Delete '+u.name+'?'),mk('p','Their PIN stops working and they are signed out.'+(n?' '+shoots(n)+' still planned for them will be removed from the schedule.':'')+' Shoots they already saved stay in the reports. This cannot be undone.','soft'),y,c);
+  y.onclick=()=>{$('dlg').close();change('removeUser',{id:u.id},x=>x.name+' is deleted. You can add this name again.')};c.onclick=()=>$('dlg').close();$('dlg').showModal();
+}
+function drawTeam(a){
+  $('team').hidden=!admin;$('t-add').hidden=!admin;if(!admin)return;
+  $('t-help').textContent=owner?'Give each person their own name and PIN. An admin can do everything except change the owner. An employee sees only their own shoots.':'You are an admin. You can add people, give PINs, change roles and block. Only the owner can change the owner.';
+  const now=today().slice(0,7);
+  $('t-list').replaceChildren(...team.map(u=>{const d=mk('div',null,'mem'),t=mk('span'),es=a.filter(e=>e.uid===u.id&&str(e.date).startsWith(now)),n=u.name;d.style.flexWrap='wrap';
+    t.append(mk('strong',n+(u.id===me.id?' (you)':'')),mk('small',(u.active?u.role[0].toUpperCase()+u.role.slice(1):'Blocked')+', '+shoots(es.length)+' this month, '+rs(total(es))));d.append(t);
+    const can=owner||u.role!=='owner',self=u.id===me.id;
+    if(can){const q=mk('button',u.email?'Email':'Add email');q.onclick=()=>contact(u);if(u.role==='owner'){const c=mk('div',null,'chips');c.append(q);if(self){const w=mk('button','New PIN');w.onclick=()=>change('resetPin',{id:u.id},pinText);c.append(w)}d.append(c)}else u.q=q}
+    if(u.role!=='owner'){const c=mk('div',null,'chips'),b=(l,a,x,ok)=>{const q=mk('button',l);q.onclick=()=>change(a,{id:u.id,...x},ok);c.append(q)};
+      if(!self)b(u.role==='admin'?'Make employee':'Make admin','setUser',{role:u.role==='admin'?'employee':'admin'},n+' updated.');
+      b('New PIN','resetPin',{},pinText);if(!self)b(u.active?'Block':'Unblock','setUser',{active:!u.active},n+(u.active?' is blocked and signed out.':' can sign in again.'));
+      c.append(u.q);delete u.q;
+      if(!self){const q=mk('button','Delete','del');q.onclick=()=>dropUser(u);c.append(q)}
+      if(owner&&u.role==='admin'&&u.active){const q=mk('button','Make owner');let sure=false;q.onclick=()=>{if(!sure){sure=true;q.textContent='Give full control?';q.className='go';q.style.width='auto';return}change('transfer',{id:u.id},n+' is now the owner. You are an admin.')};c.append(q)}
+      d.append(c)}
+    return d}));
+}
+const pinText=x=>'Name: '+x.name+'   PIN: '+x.pin+'. '+(x.sent?.person?'Emailed to '+x.name+'.':'No email went to '+x.name+', so send it now.')+(x.sent?.office?' The office got a copy.':'');
+$('t-add').onsubmit=async ev=>{ev.preventDefault();$('us').disabled=true;await change('addUser',{name:$('un').value,admin:$('ur').value==='admin',email:$('ue').value},x=>{$('t-add').reset();return pinText(x)});$('us').disabled=false};
+function show(e){
+  const D=$('det'),l=mk('dl'),x=mk('dl'),add=(o,k,v,c)=>{if(v)o.append(mk('dt',k,c),mk('dd',v,c))};
+  add(l,'Topic',topic(e));add(l,'Shot for',plats(e).join(', '));add(l,'Date',dmy(e.date));add(l,'Location',[e.type,e.place].filter(Boolean).map(str).join(', '));add(l,'Filled by',str(e.by));if(e.ed?.at){const d=new Date(e.ed.at);if(!isNaN(d))add(l,'Last changed',str(e.ed.by)+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear())}
+  for(const [k,n] of CATS)if(num(e.exp?.[k]))add(x,n,rs(num(e.exp[k])));
+  add(x,'Total',rs(sumOf(e)),'t');
+  if(num(e.adv)){const b=num(e.adv)-sumOf(e);add(x,'Budget received',rs(num(e.adv)));add(x,b>=0?'To return':'Paid by crew',rs(Math.abs(b)))}
+  const c1=mk('div',null,'card'),c2=mk('div',null,'card');c1.append(l);c2.append(x);D.replaceChildren(mk('h1',name(e)),c1,c2);
+  if(e.note){const n=mk('div',str(e.note),'card');n.style.whiteSpace='pre-wrap';n.style.overflowWrap='anywhere';D.append(n)}
+  if(Array.isArray(e.photos)&&e.photos.length){const p=mk('div',null,'pics');for(const id of e.photos){const im=mk('img');im.alt='Receipt';im.style.cssText='width:100%;height:auto;min-height:84px';paint(im,e.id,id);p.append(im)}D.append(p)}
+  const act=mk('div',null,'act'),ed=mk('button','Edit'),de=mk('button','Delete event','del'),cl=mk('button','Close','go');
+  ed.onclick=()=>{$('dlg').close();fill({f:{date:str(e.date),content:name(e),shoot:topic(e),type:str(e.type),place:str(e.place),note:str(e.note),adv:num(e.adv)?cs(num(e.adv)):'',...Object.fromEntries(CATS.map(([k])=>['x-'+k,num(e.exp?.[k])?cs(num(e.exp[k])):'']))},photos:e.photos,chosen:plats(e),cur:{id:e.id,edit:true},dateTouched:true});if(!$('type').value)$('type').value='Other';keep();go('add')};
+  de.onclick=()=>dropEvent(e,plans.find(p=>p.id===e.plan));
+  cl.onclick=()=>$('dlg').close();
+  if(admin){act.append(ed,de);D.append(act)}
+  else if(e.open){act.style.gridTemplateColumns='1fr';act.append(ed);D.append(mk('p','The office has allowed one edit. It locks again when you save.','soft'),act)}
+  else if(e.req)D.append(mk('p','Locked. Your edit request is with the office.','soft'));
+  else{const la=mk('label','This shoot is locked. What needs to change?'),i=mk('input'),b=mk('button','Request edit');la.htmlFor=i.id='why';i.maxLength=200;b.className='alt';la.append(i);b.onclick=()=>{const v=i.value.trim();if(!v){i.focus();i.placeholder='Write the reason first';return}$('dlg').close();change('request',{id:e.id,why:v},'Request sent to the office.')};D.append(la,b)}
+  D.append(cl);$('dlg').showModal();$('dlg').scrollTop=0;
+}
+
+/* ---- PDF ---- */
+const odd=s=>/[^\x00-\xff]/.test(s);
+function textImg(s){const c=document.createElement('canvas'),x=c.getContext('2d'),f='500 44px Archivo,"Noto Naskh Arabic",sans-serif';x.font=f;c.width=Math.ceil(x.measureText(s).width)+8;c.height=66;x.font=f;x.fillStyle='#111';x.textBaseline='middle';if(/[\u0590-\u08ff]/.test(s)){x.direction='rtl';x.textAlign='right';x.fillText(s,c.width-4,33)}else x.fillText(s,4,33);return c}
+const wrap=s=>{const o=[''];for(const w of s.split(/\s+/)){if(o.at(-1)&&(o.at(-1)+' '+w).length>85)o.push(w);else o.push((o.pop()+' '+w).trim())}return o};
+
+const pdfName=()=>people.get(who)||str(pick()[0]?.by);
+function makePdf(){
+  const es=pick().reverse(),one=who?pdfName():'',t=total(es),adv=es.reduce((s,e)=>s+num(e.adv),0);
+  const p=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=14,B=[29,78,216];
+  p.setFillColor(17,17,19).rect(0,0,W,28,'F');
+  p.setTextColor(255).setFont('helvetica','bold').setFontSize(20).text('LONEWOLF',M,14);
+  p.setFont('helvetica','normal').setFontSize(11).setTextColor(200).text('Production expense report'+(one&&!odd(one)?', '+one:''),M,21);
+  p.setFont('helvetica','bold').setFontSize(16).setTextColor(255).text(label(month),W-M,17.500,{align:'right'});
+  const K=[['Total spent',rs(t)],['Shoots',String(es.length)],['Average per shoot',rs(t/es.length)],['Budget given',adv?rs(adv):'-']];
+  K.forEach(([k,v],i)=>{const x=M+i*67.25;p.setFillColor(242,242,243).roundedRect(x,34,64,20,2,2,'F');p.setFont('helvetica','normal').setFontSize(9).setTextColor(98).text(k,x+4,41);p.setFont('helvetica','bold').setFontSize(15).setTextColor(...(i?[17,17,19]:B)).text(v,x+4,49)});
+  const S={styles:{font:'helvetica',fontSize:8.500,cellPadding:{vertical:2.2,horizontal:1.6},lineColor:[223,223,227],lineWidth:{bottom:.2},textColor:17,overflow:'linebreak',valign:'middle'},headStyles:{fillColor:[17,17,19],textColor:255},footStyles:{fillColor:[232,237,252],textColor:17,fontStyle:'bold'},theme:'plain',margin:{left:M,right:M,top:14,bottom:16},showFoot:'lastPage',
+    didParseCell(d){const s=str(d.cell.raw);if(d.section==='body'&&odd(s)){d.cell.pic=wrap(s);d.cell.text=[''];d.cell.styles.minCellHeight=5*d.cell.pic.length+2}},
+    didDrawCell(d){if(!d.cell.pic)return;const w=d.cell.width-3,L=d.cell.pic;L.forEach((s,i)=>{const c=textImg(s);let h=5,iw=c.width/c.height*h;if(iw>w){h*=w/iw;iw=w}p.addImage(c.toDataURL('image/png'),'PNG',d.cell.x+1.5,d.cell.y+(d.cell.height-5*L.length)/2+5*i+(5-h)/2,iw,h)})}};
+  const right=n=>d=>{S.didParseCell(d);if(d.column.index>=n)d.cell.styles.halign='right'},c=es.map(sumOf),cat=CATS.map(([k])=>es.reduce((s,e)=>s+num(e.exp?.[k]),0));
+  p.autoTable({...S,startY:60,head:[['Date','Content','Topic','Shot for','Location','Filled by','Booking','Travel','Food','Props','Equip.','Other','Total']],
+    body:es.map((e,i)=>[dmy(e.date),name(e),topic(e)||'-',plats(e).join(', ')||'-',[e.place,e.type].filter(Boolean).map(str).join(', '),str(e.by),...CATS.map(([k])=>num(e.exp?.[k])?cs(num(e.exp[k])):'-'),cs(c[i])]),
+    foot:[['Total','','','','','',...cat.map(cs),cs(t)]],
+    columnStyles:{0:{cellWidth:19},1:{minCellWidth:27},3:{cellWidth:22},5:{cellWidth:22},6:{cellWidth:17},7:{cellWidth:16},8:{cellWidth:16},9:{cellWidth:16},10:{cellWidth:16},11:{cellWidth:16},12:{cellWidth:20,fontStyle:'bold'}},didParseCell:right(6)});
+  const block=(head,body,w=130)=>p.autoTable({...S,startY:p.lastAutoTable.finalY+9,tableWidth:w,rowPageBreak:'avoid',head:[head],body,didParseCell:right(1)});
+  const cnt=f=>k=>es.filter(e=>(f(e)||'Not set')===k).length,pf=e=>plats(e).join(' + ');
+  block(['Content','Shoots','Spent'],group(es,name).map(([k,v])=>[k,cnt(name)(k),cs(v)]));
+  block(['Shot for','Shoots','Spent'],group(es,pf).map(([k,v])=>[k,cnt(pf)(k),cs(v)]));
+  const by=new Map();for(const e of es){const o=by.get(e.uid)||{n:str(e.by),c:0,t:0,a:0};o.c++;o.t+=sumOf(e);o.a+=num(e.adv);by.set(e.uid,o)}
+  block(['Crew member','Shoots','Spent','Budget given','Balance'],[...by.values()].map(o=>[o.n,o.c,cs(o.t),o.a?cs(o.a):'-',o.a?(o.a>=o.t?'Return ':'Pay ')+cs(Math.abs(o.a-o.t)):'-']),170);
+  const nt=es.filter(e=>e.note||e.photos?.length);
+  if(nt.length)p.autoTable({...S,startY:p.lastAutoTable.finalY+9,head:[['Date','Content','Notes','Receipts']],body:nt.map(e=>[dmy(e.date),name(e),str(e.note).replace(/[\u2018\u2019]/g,"'").replace(/[\u2013\u2014]/g,'-'),e.photos?.length||'-']),columnStyles:{0:{cellWidth:19},1:{cellWidth:60},3:{cellWidth:20}}});
+  const ms=plans.filter(x=>str(x.date).startsWith(month)&&(!who||x.uid===who)&&state(x)[0]==='Missed');
+  if(ms.length)p.autoTable({...S,startY:p.lastAutoTable.finalY+9,rowPageBreak:'avoid',head:[['Missed entry','Person','Content','Topic','Place']],body:ms.map(x=>[dmy(x.date),x.name,x.content,x.topic||'-',x.place||'-'])});
+  const n=p.getNumberOfPages();for(let i=1;i<=n;i++){p.setPage(i);p.setFont('helvetica','normal').setFontSize(8).setTextColor(110).text('Lonewolf Production. Amounts in Pakistani rupees. Made on '+dmy(today()),M,203).text('Page '+i+' of '+n,W-M,203,{align:'right'})}
+  return p;
+}
+$('pdf').onclick=async()=>{
+  if(!window.jspdf){say('The PDF tool did not load. Check your internet and reopen the app.');return}
+  $('pdf').disabled=true;
+  try{await document.fonts.load('500 44px Archivo');makePdf().save('Lonewolf-report-'+month+(who?'-'+pdfName().replace(/[^\p{L}\p{N}]+/gu,'-'):'')+'.pdf')}
+  catch{say('PDF not saved. Please try again.')}
+  $('pdf').disabled=false;
+};
+
+/* ---- sign in and data ---- */
+function setData(x){
+  me=x.me;owner=me.role==='owner';admin=owner||me.role==='admin';team=x.team||[];plans=(x.plans||[]).sort((a,b)=>str(a.date).localeCompare(str(b.date)));appUrl=str(x.appUrl);
+  rowsAll=x.items.sort((a,b)=>str(b.date).localeCompare(str(a.date))||str(b.at).localeCompare(str(a.at)));
+  people.clear();for(const u of team)people.set(u.id,u.name);
+  ready=true;$('me').hidden=false;$('me').textContent=me.name.split(' ')[0];$('picbox').hidden=false;$('save').disabled=busy>0;
+  if(!admin){who='';if(tab==='team')go('home')}mode();render();
+}
+async function load(force){
+  if(!token||(loading&&!force))return;loading=true;
+  try{const x=await api('load'),k=JSON.stringify(x);if(force||k!==sig){sig=k;setData(x)}}finally{loading=false}
+}
+function signOut(){token='';me=null;ready=false;sig='';rowsAll=[];team=[];plans=[];pix.clear();store('lw-token','');$('me').hidden=$('team').hidden=true;$('dlg').close();render();if(!$('nd').open)$('nd').showModal()}
+$('me').onclick=()=>{const D=$('det'),o=mk('button','Sign out','alt del'),c=mk('button','Close','go');D.replaceChildren(mk('h1',me.name),mk('p',me.role[0].toUpperCase()+me.role.slice(1)+'. You stay signed in on this phone. If you sign out, you need your PIN to come back.','soft'),o,c);o.onclick=()=>{store('lw-draft','');signOut();say('')};c.onclick=()=>$('dlg').close();$('dlg').showModal()};
+$('nd').oncancel=e=>e.preventDefault();
+$('nf').onsubmit=async ev=>{
+  ev.preventDefault();const bad=t=>{$('nerr').textContent=t;$('nerr').hidden=!t};bad('');
+  const n=$('nn').value.trim(),p=$('np').value.trim();if(!n||!/^\d{6}$/.test(p)){bad('Enter your name and 6-digit PIN.');return}
+  $('ns').disabled=true;$('ns').textContent='Signing in…';
+  try{const x=await limit(call('login',n,p),45000);if(x.error)bad(x.error);else{token=x.token;store('lw-token',token);await load(true);$('np').value='';restore();$('nd').close();say('')}}
+  catch{bad('Could not sign in. Check your internet and try again.')}
+  $('ns').disabled=false;$('ns').textContent='Sign in';
+};
+function restore(){let d;try{d=JSON.parse(store('lw-draft'))}catch{}if(d?.f&&d.who===me.id){fill(d);go(d.f.content?'add':'home')}else{clearForm();go('home')}}
+const refresh=()=>{if(!document.hidden&&ready)load().catch(()=>{})};
+setInterval(refresh,60000);addEventListener('visibilitychange',refresh);
+store('lw-page','');clearForm();go('home');render();token=store('lw-token')||'';
+if(!token)$('nd').showModal();else load(true).then(restore).catch(x=>{if(token)say(x.message,true)});
 }
 </script>
 </body>
