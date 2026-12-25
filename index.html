@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lonewolf Production</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lonewolf">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8REROfQXj3AAAAQklEQVR42u3SMRIAEBAEwV0E/v9ToYATSnwAs9FVh1Pn0Gkt6Twcx+/3YVc64DiO47952We3JE/68A9SDvrg+Cu+AEVaB14r9oeVAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AQMAAAAHA5RxAAAABlBMVEX///8REROfQXj3AAAAQklEQVR42u3SMRIAEBAEwV0E/v9ToYATSnwAs9FVh1Pn0Gkt6Twcx+/3YVc64DiO47952We3JE/68A9SDvrg+Cu+AEVaB14r9oeVAAAAAElFTkSuQmCC">
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;background:light-dark(#f2f2f3,#0c0c0d);color:light-dark(#111113,#f5f5f6);font:16px/1.4 system-ui,sans-serif}b{font-size:22px;font-weight:800}button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:12px;background:#1d4ed8;color:#fff}</style>
+</head>
+<body>
+<b>LONEWOLF</b><span id="s">Opening the app</span><button id="r" hidden>Try again</button>
+<script>
+// Opens the app. The app itself and all data stay in the office Google account.
+{
+const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',KEY='lw-page';
+const get=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
+const fetchPage=async()=>{
+  const r=await fetch(SERVER,{method:'POST',body:JSON.stringify({fn:'page',a:[]})}),x=await r.json();
+  if(!x.html||!x.html.includes('</html>'))throw Error();
+  try{localStorage.setItem(KEY,x.html)}catch{}
+  return x.html;
+};
+const show=h=>{document.open();document.write(h.replace('<head>','<head>'+HEAD));document.close()};
+const HEAD=[...document.querySelectorAll('meta[name],link')].filter(e=>e.name!=='viewport').map(e=>e.outerHTML).join('');
+const start=()=>{
+  document.getElementById('r').hidden=true;document.getElementById('s').textContent='Opening the app';
+  const old=get();
+  if(old){show(old);setTimeout(()=>fetchPage().catch(()=>{}),2000)}
+  else fetchPage().then(show).catch(()=>{document.getElementById('s').textContent='Could not open. Check your internet.';document.getElementById('r').hidden=false});
+};
+document.getElementById('r').onclick=start;addEventListener('load',start);
+}
+</script>
+</body>
+</html>
