@@ -41,6 +41,10 @@ main>section,form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .open{display:block;width:100%;text-align:start;font-weight:400}.open .tot{display:block}.foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff2e;padding-top:14px}
 .boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{background:var(--card);border-radius:16px;padding:16px;text-align:start;display:grid;gap:2px;align-content:start;font-weight:400}.box strong{font-size:19px}.box b{font-size:17px;margin-top:10px;overflow-wrap:anywhere}.box .tag{justify-self:start;margin-top:8px}
 .pp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;text-align:start;border-radius:0;font-weight:400}.pp+.pp{border-top:1px solid var(--line)}.pp strong,.pp small{display:block;overflow-wrap:anywhere}.pp small{color:var(--soft)}.pp b{flex:none}
+.meter{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;margin-bottom:16px}.meter i{display:block;height:100%;width:0;background:#6fd08a}.two b{display:block;font-size:18px}.two>span+span{text-align:end}
+.amt{text-align:end}.amt .tag{display:inline-block;margin-top:5px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0}.pay+.pay{border-top:1px solid var(--line)}.pay small{display:block;color:var(--soft)}.pay button{background:var(--acc);color:var(--on)}
+.msg{background:var(--bg);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}.msg small{display:block;color:var(--soft);white-space:normal}.msg.mine{background:var(--tint)}
 details>summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;align-content:center}details[open]>summary{margin-bottom:8px}
 header #team{margin-inline-start:auto}
 .link{color:var(--acc);padding-inline:0}
@@ -52,6 +56,7 @@ header #team{margin-inline-start:auto}
 <button class="go" id="h-new">Add a shoot</button>
 <div id="todo" class="card" hidden></div>
 <div id="reqs" class="card" hidden></div>
+<div id="in-home" class="card" hidden></div>
 <div class="head"><h2>Coming up</h2><button class="link" id="u-all">See all</button></div>
 <div id="u-list"></div>
 </section>
@@ -89,6 +94,17 @@ textarea{min-height:84px;resize:vertical}
 <form class="card" id="p-many" novalidate style="display:grid;gap:14px"><h2>Paste a full month</h2>
 <label for="ptxt"><span>Copy the rows from Excel or Google Sheets and paste them here.<br><small>Columns in this order: Date, Person, Content, Topic, Place. Dates are day first, like 05/01/2027.</small></span><textarea id="ptxt" style="min-height:130px"></textarea></label><button class="go">Add all rows</button></form>
 </div>
+</section>
+<section id="s-pay" hidden>
+<h1>Payments</h1>
+<div class="month"><button id="yprev" aria-label="Previous month">‹</button><h2 id="yname"></h2><button id="ynext" aria-label="Next month">›</button></div>
+<div class="hero"><p class="soft">Left to pay</p><div class="tot" id="y-left">Rs 0</div><div class="meter"><i id="y-bar"></i></div><div class="foot two"><span><span class="soft">Total spent</span><b id="y-total"></b></span><span><span class="soft">Already paid</span><b id="y-paid"></b></span></div></div>
+<div id="y-old" class="card" hidden></div>
+<div id="in-pay" class="card" hidden></div>
+<div id="y-people"></div>
+<h2 style="margin-top:8px">Shoots</h2>
+<div class="chips" id="y-f"></div>
+<div id="y-list"></div>
 </section>
 <section id="s-months" hidden>
 <h1>Months</h1>
@@ -161,14 +177,14 @@ form .card input,form .card select,form .card textarea{background:var(--bg)}
 <div class="card list" id="t-list"></div>
 <form class="card" id="t-add" novalidate style="display:grid;gap:14px" hidden><h2>Add a person</h2>
 <label for="un">Name<input id="un" maxlength="60" autocomplete="off"></label>
-<label for="ur">Role<select id="ur"><option value="employee">Employee</option><option value="admin">Admin</option></select></label>
-<label for="ue"><span>Email <small>(their PIN is sent here. Admins also get reports)</small></span><input id="ue" type="email" maxlength="120" autocomplete="off"></label>
+<label for="ur">Role<select id="ur"><option value="employee">Employee</option><option value="accountant">Accountant</option><option value="admin">Admin</option></select></label>
+<label for="ue"><span>Email <small>(their PIN is sent here. Accountants and admins also get reports)</small></span><input id="ue" type="email" maxlength="120" autocomplete="off"></label>
 <button class="go" id="us">Add and create PIN</button></form>
 </section>
 </main>
 <style>
 #tabs{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
-#tabs .w{display:grid;grid-template-columns:repeat(3,1fr);padding-inline:4px}
+#tabs .w{display:grid;grid-template-columns:repeat(var(--n,3),1fr);padding-inline:4px}
 #tabs button{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--soft);padding:9px 2px 8px;border-radius:0}#tabs svg{width:25px;height:25px}
 #tabs button[aria-current=page]{color:var(--acc)}
 #toast{position:fixed;inset:auto 16px 88px;max-width:608px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:10px}#toast button{flex:none}
@@ -179,6 +195,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:20
 <nav id="tabs" aria-label="Main"><div class="w">
 <button data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Schedule</button>
+<button data-t="pay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Payments</button>
 <button data-t="months"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></svg>Months</button>
 </div></nav>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="tx">OK</button></div>
@@ -200,6 +217,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const str=v=>v==null?'':String(v);
 const sumOf=e=>CATS.reduce((s,[k])=>s+num(e.exp?.[k]),0);
 const total=es=>es.reduce((s,e)=>s+sumOf(e),0);
+const paidOf=e=>num(e.adv)+(e.pays||[]).reduce((s,p)=>s+num(p.amount),0),leftOf=e=>Math.max(0,sumOf(e)-paidOf(e)),leftAll=es=>es.reduce((s,e)=>s+leftOf(e),0);
+const payTag=e=>!leftOf(e)?['Paid','ok']:paidOf(e)?['Part paid','wait']:['Not paid','miss'];
 const name=e=>str(e.content)||str(e.shoot)||'Untitled';
 const topic=e=>e.content?str(e.shoot):'';
 const plats=e=>Array.isArray(e.platforms)?e.platforms.map(str):[];
@@ -209,10 +228,10 @@ const mk=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textConten
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const TEXT=['content','shoot','type','place','note'],AMT=[...CATS.map(c=>'x-'+c[0]),'adv'];
 
-let me=null,token='',owner=false,admin=false,ready=false,busy=0,timer,loading=false,sig='';
+let me=null,token='',owner=false,admin=false,acct=false,ready=false,busy=0,timer,loading=false,sig='';
 let cur=null,photos=[],chosen=[],dateTouched=false;
 const pix=new Map();
-let month=today().slice(0,7),pmonth=month,who='',tab='home',back='home';
+let month=today().slice(0,7),pmonth=month,ymonth=month,yf='All',openId='',who='',tab='home',back='home';
 const people=new Map();let team=[],rowsAll=[],plans=[],appUrl='',pf='All';
 const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec';
 const call=(fn,...a)=>!window.google?.script?fetch(SERVER,{method:'POST',body:JSON.stringify({fn,a})}).then(r=>r.json()):new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
@@ -226,11 +245,11 @@ async function api(action,data){
 function say(t,stay){clearTimeout(timer);$('msg').textContent=t||'';$('toast').hidden=!t;if(t&&!stay)timer=setTimeout(()=>say(''),6000)}
 $('tx').onclick=()=>say('');
 const TOP={up:'home',add:'home',month:'months'};
-function go(t){tab=t;for(const n of ['home','up','plan','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+function go(t){if(acct&&['home','up','plan','add'].includes(t))t='pay';tab=t;for(const n of ['home','up','plan','pay','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
 for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>go(b.dataset.t);
 const openMonth=(m,from)=>{month=m;who='';back=from;$('where').open=false;render();go('month')};
 $('team').onclick=()=>go('team');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
-$('m-back').onclick=()=>{if(who&&admin){who='';render();scrollTo(0,0)}else go(back==='home'?'home':'months')};
+$('m-back').onclick=()=>{if(who&&(admin||acct)){who='';render();scrollTo(0,0)}else go(back==='home'?'home':'months')};
 
 /* ---- form ---- */
 const draft=()=>({who:me?.id,f:Object.fromEntries([...TEXT,...AMT,'date'].map(i=>[i,$(i).value])),photos:photos.filter(p=>typeof p==='string'),chosen,cur,dateTouched});
@@ -303,9 +322,9 @@ $('q').oninput=()=>render();
 function row(e){
   const b=mk('button',null,'row'),d=mk('span',null,'day'),m=mk('span'),t=mk('span',null,'tags');
   d.append(mk('b',str(e.date).slice(8,10)),(MON[+str(e.date).slice(5,7)-1]||'').slice(0,3));
-  m.append(mk('strong',name(e)),mk('small',[topic(e),e.place,admin?e.by:''].filter(Boolean).map(str).join(' · ')));
-  for(const p of plats(e))t.append(mk('span',p,'tag'));if(e.open)t.append(mk('span','Edit allowed','tag wait'));else if(e.req)t.append(mk('span','Edit requested','tag wait'));if(t.children.length)m.append(t);
-  b.append(d,m,mk('strong',rs(sumOf(e))));b.onclick=()=>show(e);return b;
+  m.append(mk('strong',name(e)),mk('small',[topic(e),e.place,admin||acct?e.by:''].filter(Boolean).map(str).join(' · ')));
+  for(const p of plats(e))t.append(mk('span',p,'tag'));if(e.open)t.append(mk('span','Edit allowed','tag wait'));else if(e.req)t.append(mk('span','Edit requested','tag wait'));
+  if(e.issue)t.append(mk('span','Issue','tag miss'));if(t.children.length)m.append(t);const r=mk('span',null,'amt'),[pt,pc]=payTag(e);r.append(mk('strong',rs(sumOf(e))),mk('span',pt,'tag '+pc));b.append(d,m,r);b.onclick=()=>show(e);return b;
 }
 function list(box,es,none){const c=mk('div',null,es.length?'card list':'card empty');es.length?c.append(...es.map(row)):c.textContent=ready?none:'Loading shoots…';box.replaceChildren(c)}
 function group(es,f){const m=new Map();for(const e of es){const k=f(e)||'Not set';m.set(k,(m.get(k)||0)+sumOf(e))}return [...m].sort((a,b)=>b[1]-a[1])}
@@ -316,7 +335,7 @@ function drawMonths(){
   const now=today().slice(0,7),keepWho=who;who='';
   const ms=[...new Set([now,...all().map(e=>str(e.date).slice(0,7)),...plans.filter(p=>!p.done&&p.date<=today()).map(p=>str(p.date).slice(0,7))])].filter(m=>/^\d{4}-\d\d$/.test(m)).sort().reverse();
   $('m-list').replaceChildren(...[...new Set(ms.map(m=>m.slice(0,4)))].flatMap(y=>{const g=mk('div',null,'boxes');
-    g.append(...ms.filter(m=>m.startsWith(y)).map(m=>{const es=inMonth(m),n=lost(waiting(m)),b=mk('button',null,'box');b.append(mk('strong',MON[+m.slice(5)-1]),mk('span',shoots(es.length)+(m===now?' so far':''),'soft'),mk('b',rs(total(es))));if(n)b.append(mk('span',n+' missed','tag miss'));b.onclick=()=>openMonth(m,'months');return b}));
+    g.append(...ms.filter(m=>m.startsWith(y)).map(m=>{const es=inMonth(m),n=lost(waiting(m)),b=mk('button',null,'box');b.append(mk('strong',MON[+m.slice(5)-1]),mk('span',shoots(es.length)+(m===now?' so far':''),'soft'),mk('b',rs(total(es))));const lf=leftAll(es);if(es.length)b.append(mk('span',lf?rs(lf)+' left':'All paid','tag '+(lf?'wait':'ok')));if(n)b.append(mk('span',n+' missed','tag miss'));b.onclick=()=>openMonth(m,'months');return b}));
     return [mk('h2',y),g]}));
   who=keepWho;
 }
@@ -325,10 +344,10 @@ function drawMonth(){
   for(const p of waiting(month))names.set(p.uid,str(p.name));for(const e of inM)names.set(e.uid,people.get(e.uid)||str(e.by));for(const u of team)if(u.active&&u.role==='employee'||names.has(u.id))names.set(u.id,u.name);
   const whoName=who?names.get(who)||people.get(who)||'':'';
   $('mname').textContent=whoName||label(month);$('r-who').textContent=whoName?label(month)+', total spent':'Total spent';$('m-back').textContent=whoName?'Whole month':'Back';
-  $('r-total').textContent=rs(t);$('r-line').textContent=(es.length?shoots(es.length)+', average '+rs(t/es.length):'No shoots entered')+(n?', '+n+' missed':'');
+  $('r-total').textContent=rs(t);$('r-line').textContent=(es.length?shoots(es.length)+', average '+rs(t/es.length):'No shoots entered')+(n?', '+n+' missed':'')+(es.length?'. '+(leftAll(es)?rs(leftAll(es))+' left to pay.':'All paid.'):'');
   $('pdf').hidden=!es.length;$('pdf').textContent=whoName?'Download PDF for '+whoName:'Download month PDF';
-  const cr=$('crew');cr.hidden=!(admin&&!who&&names.size);
-  if(!cr.hidden){const c=mk('div',null,'card list');c.append(...[...names].map(([u,nm])=>[u,nm,inM.filter(e=>e.uid===u),lost(waiting(month).filter(p=>p.uid===u))]).sort((a,b)=>total(b[2])-total(a[2])).map(([u,nm,x,k])=>{const b=mk('button',null,'pp'),l=mk('span');l.append(mk('strong',nm),mk('small',shoots(x.length)+(k?', '+k+' missed':'')));b.append(l,mk('b',rs(total(x))));b.onclick=()=>{who=u;$('where').open=false;render();scrollTo(0,0)};return b}));
+  const cr=$('crew');cr.hidden=!((admin||acct)&&!who&&names.size);
+  if(!cr.hidden){const c=mk('div',null,'card list');c.append(...[...names].map(([u,nm])=>[u,nm,inM.filter(e=>e.uid===u),lost(waiting(month).filter(p=>p.uid===u))]).sort((a,b)=>total(b[2])-total(a[2])).map(([u,nm,x,k])=>{const b=mk('button',null,'pp'),l=mk('span');l.append(mk('strong',nm),mk('small',shoots(x.length)+(k?', '+k+' missed':'')+(x.length?leftAll(x)?', '+rs(leftAll(x))+' left':', all paid':'')));b.append(l,mk('b',rs(total(x))));b.onclick=()=>{who=u;$('where').open=false;render();scrollTo(0,0)};return b}));
     const h=mk('h2','Report by person');h.style.margin='8px 0 14px';cr.replaceChildren(h,c)}
   const mc=$('missed');mc.hidden=!wait.length;mc.replaceChildren(mk('h2','Not entered: '+wait.length),...wait.map(planRow));
   list($('r-list'),es,'No shoots entered in this month.');
@@ -342,12 +361,69 @@ function render(){
   if(q)list($('a-list'),a.filter(e=>[e.content,e.shoot,e.place,e.by,e.type,...plats(e)].map(str).join(' ').toLowerCase().includes(q)),'No shoots match this search.');
   const rq=admin?a.filter(e=>e.req&&!e.open):[];$('reqs').hidden=!rq.length;
   $('reqs').replaceChildren(mk('h2','Edit requests'),...rq.map(e=>{const d=mk('div',null,'req'),act=mk('div',null,'act'),no=mk('button','Reject'),ok=mk('button','Allow edit','go');d.append(mk('strong',str(e.by)+': '+name(e)+', '+rs(sumOf(e))),mk('p',str(e.req),'soft'));no.onclick=()=>change('decide',{id:e.id,allow:false},'Request rejected. The shoot stays locked.');ok.onclick=()=>change('decide',{id:e.id,allow:true},str(e.by)+' can now edit this shoot once.');act.append(no,ok);d.append(act);return d}));
-  drawTeam(a);drawPlans();drawMonths();drawMonth();
+  drawTeam(a);drawPlans();drawMonths();drawMonth();drawPay();drawInbox();
 }
+/* ---- payments ---- */
+const stepY=n=>{const d=new Date(+ymonth.slice(0,4),+ymonth.slice(5)-1+n,1);ymonth=d.getFullYear()+'-'+pad(d.getMonth()+1);drawPay()};
+$('yprev').onclick=()=>stepY(-1);$('ynext').onclick=()=>stepY(1);
+$('y-f').append(...['All','To pay','Paid'].map(p=>chip(p,p==='All',b=>{yf=p;for(const x of $('y-f').children)x.setAttribute('aria-pressed',x===b);drawPay()})));
+function drawPay(){
+  if(!admin&&!acct)return;
+  const es=inMonth(ymonth),t=total(es),l=leftAll(es),byU=new Map();
+  $('yname').textContent=label(ymonth);$('y-left').textContent=rs(l);$('y-total').textContent=rs(t);$('y-paid').textContent=rs(t-l);$('y-bar').style.width=(t?(t-l)/t*100:0)+'%';
+  const old=[...new Set(all().filter(leftOf).map(e=>str(e.date).slice(0,7)))].filter(m=>m!==ymonth).sort(),o=$('y-old');o.hidden=!old.length;
+  o.replaceChildren(mk('h2','Also left from other months'),...old.map(m=>{const b=mk('button',null,'pp');b.append(mk('strong',label(m)),mk('b',rs(leftAll(inMonth(m)))+' ›'));b.onclick=()=>{ymonth=m;drawPay();scrollTo(0,0)};return b}));
+  for(const e of es)byU.set(e.uid,[...(byU.get(e.uid)||[]),e]);
+  const h=mk('h2','Pay by person'),c=mk('div',null,'card list');h.style.margin='8px 0 14px';
+  c.append(...[...byU.values()].sort((a,b)=>leftAll(b)-leftAll(a)).map(x=>{const d=mk('div',null,'pay'),i=mk('span'),lf=leftAll(x),nm=people.get(x[0].uid)||str(x[0].by);
+    i.append(mk('strong',nm),mk('small',lf?rs(lf)+' left of '+rs(total(x)):shoots(x.length)+', '+rs(total(x))));d.append(i);
+    if(lf){const b=mk('button','Record payment');b.onclick=()=>payBox(nm,x.filter(leftOf));d.append(b)}else d.append(mk('span','Paid','tag ok'));return d}));
+  $('y-people').replaceChildren(...(byU.size?[h,c]:[]));
+  list($('y-list'),es.filter(e=>yf==='All'||(yf==='Paid')===!leftOf(e)),yf==='To pay'&&es.length?'Everything in this month is paid.':yf==='Paid'&&es.length?'Nothing is fully paid yet.':'No shoots entered in this month.');
+}
+function payBox(title,es,one){
+  const D=$('det'),due=leftAll(es),key=newId(),f=(t,id,o)=>{const l=mk('label',t),i=mk('input');l.htmlFor=i.id=id;Object.assign(i,o);l.append(i);return[l,i]};
+  const [al,ai]=f('Amount paid','k-a',{inputMode:'numeric',value:cs(due)}),[dl,di]=f('Payment date','k-d',{type:'date',value:today(),max:today()}),[nl,ni]=f('Note, such as cash or bank (optional)','k-n',{maxLength:100});
+  const er=mk('p',null,'del'),s=mk('button','Save payment','go'),c=mk('button','Cancel','alt'),left=mk('p',null,'soft');er.hidden=true;er.setAttribute('role','alert');
+  const calc=()=>{er.hidden=true;const n=num(ai.value);left.textContent=n>due?'This is more than the '+rs(due)+' left.':n===due?'This pays it in full.':rs(due-n)+' will still be left.'};ai.oninput=calc;ai.onblur=()=>{const n=num(ai.value);ai.value=n?cs(n):''};calc();
+  D.replaceChildren(mk('h1','Payment for '+title),mk('p',rs(due)+' is left'+(es.length>1?' for '+shoots(es.length)+'. A smaller amount pays the oldest shoot first.':'.')+' This only keeps the record. It does not send money.','soft'),al,left,dl,nl,er,s,c);
+  s.onclick=async()=>{er.hidden=true;s.disabled=true;s.textContent='Saving…';
+    try{await api('pay',{key,ids:es.map(e=>e.id),amount:num(ai.value),date:di.value,note:ni.value});await load(true);$('dlg').close();say('Saved: '+rs(num(ai.value))+' paid for '+title+'.');if(one)reshow(es[0].id)}
+    catch(x){er.textContent=x.message;er.hidden=false;s.disabled=false;s.textContent='Save payment'}};
+  c.onclick=()=>one?reshow(es[0].id):$('dlg').close();openId='';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+}
+const reshow=id=>{const e=rowsAll.find(e=>e.id===id);e?show(e):$('dlg').close()};
+/* ---- messages on a shoot ---- */
+const when=s=>{const d=new Date(s);return isNaN(d)?'':pad(d.getDate())+'/'+pad(d.getMonth()+1)+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+let seen={};
+const news=e=>(e.msgs||[]).filter(m=>m.uid!==me?.id&&str(m.at)>(seen[e.id]||seen.all||''));
+const markSeen=e=>{const l=(e.msgs||[]).at(-1);if(l&&news(e).length){seen[e.id]=l.at;store('lw-seen',JSON.stringify(seen));drawInbox()}};
+function drawInbox(){
+  $('in-home').hidden=$('in-pay').hidden=true;if(!me)return;
+  const es=all().filter(e=>e.issue||news(e).length).sort((a,b)=>str(b.msgs?.at(-1)?.at).localeCompare(str(a.msgs?.at(-1)?.at))),x=$(acct?'in-pay':'in-home');x.hidden=!es.length;
+  x.replaceChildren(mk('h2','Messages and issues'),...es.map(e=>{const l=e.msgs.at(-1),b=mk('button',null,'pp'),i=mk('span'),n=news(e).length;i.append(mk('strong',name(e)+(admin||acct?', '+str(e.by):'')),mk('small',str(l.by)+': '+str(l.text).slice(0,90)));b.append(i,mk('span',e.issue?'Issue':n+' new','tag '+(e.issue?'miss':'')));b.onclick=()=>show(e);return b}));
+}
+function thread(e){
+  const c=mk('div',null,'card'),ms=e.msgs||[];c.style.cssText='display:grid;gap:10px';c.id='thread';
+  c.append(mk('h2','Messages'));if(!ms.length)c.append(mk('p','Ask a question, add a note or report an issue about this shoot. The office, the accountant and '+str(e.by)+' can see it.','soft'));
+  for(const m of ms){const d=mk('div',null,'msg'+(m.uid===me.id?' mine':''));d.append(mk('small',str(m.by)+', '+when(m.at)+(m.kind==='issue'?', reported an issue':'')),str(m.text));c.append(d)}
+  if(e.issue&&(admin||acct)){const b=mk('button','Mark issue as solved');b.style.background='var(--bg)';b.onclick=()=>send(b,'solve',{id:e.id},e.id);c.append(b)}
+  const l=mk('label','Write a message'),i=mk('textarea'),key=newId(),b=mk('button','Send','go');l.htmlFor=i.id='m-t';i.maxLength=500;i.style.minHeight='64px';i.style.background='var(--bg)';l.append(i);
+  let issue=false;const k=chip('This is an issue',false,x=>{issue=!issue;x.setAttribute('aria-pressed',issue)});k.style.justifySelf='start';
+  b.onclick=()=>{if(!i.value.trim()){i.focus();return}send(b,'message',{id:e.id,key,text:i.value,issue},e.id)};c.append(l,k,b);return c;
+}
+async function send(b,a,d,id){
+  b.disabled=true;b.textContent='Saving…';
+  try{await api(a,d);await load(true);const e=rowsAll.find(e=>e.id===id);if(e&&openId===id)$('thread')?.replaceWith(thread(e))}
+  catch(x){b.disabled=false;b.textContent=a==='solve'?'Mark issue as solved':'Send';let p=b.parentNode.querySelector('[role=alert]');if(!p){p=mk('p',null,'del');p.setAttribute('role','alert');b.before(p)}p.textContent=x.message}
+}
+/* A new message from someone else appears while the shoot is open, unless a message is being written. */
+function liveThread(){if(!openId||!$('dlg').open||!$('thread')||$('m-t').value||document.activeElement===$('m-t'))return;const e=rowsAll.find(e=>e.id===openId);if(e){$('thread').replaceWith(thread(e));markSeen(e)}}
+$('dlg').addEventListener('close',()=>openId='');
 /* Deletes the whole event: the saved shoot, its receipts and its place on the schedule. */
 function dropEvent(e,p){
   const D=$('det'),y=mk('button','Delete event','alt del'),c=mk('button','Cancel','go'),t=e?name(e):str(p.content),n=e?.photos?.length;
-  D.replaceChildren(mk('h1','Delete '+t+'?'),mk('p',(e?'The saved shoot of '+rs(sumOf(e))+(n?', its receipts':'')+(p?' and its place on the schedule':'')+' will be deleted':'It will be removed from the schedule')+' for everyone. This cannot be undone.','soft'),y,c);
+  D.replaceChildren(mk('h1','Delete '+t+'?'),mk('p',(e?'The saved shoot of '+rs(sumOf(e))+(n?', its receipts':'')+(e.pays?.length?', its payment record':'')+(e.msgs?.length?', its messages':'')+(p?' and its place on the schedule':'')+' will be deleted':'It will be removed from the schedule')+' for everyone. This cannot be undone.','soft'),y,c);
   y.onclick=async()=>{$('dlg').close();if(e&&cur?.id===e.id||p&&cur?.plan===p.id)clearForm();say('Deleting…',true);
     try{if(p)await api('removePlan',{id:p.id});if(e)await api('remove',{id:e.id});await load(true);say(t+' is deleted.')}catch(x){await load(true).catch(()=>{});say(x.message+(me?' Open it and delete it again.':''),true)}};
   c.onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
@@ -370,7 +446,7 @@ function drawPlans(){
   const next=up.filter(p=>!mine.includes(p));$('u-all').hidden=!up.length;$('u-list').replaceChildren(box(next.slice(0,3)));if(!next.length&&up.length)$('u-list').firstChild.textContent='Nothing else is planned yet.';$('u-line').textContent=up.length?shoots(up.length)+' from today onward':'';
   $('u-page').replaceChildren(...(up.length?[...new Set(up.map(p=>str(p.date).slice(0,7)))].flatMap(m=>[mk('h2',label(m)),box(up.filter(p=>str(p.date).startsWith(m)))]):[box([])]));
   $('p-tools').hidden=!admin;$('pname').textContent=label(pmonth);
-  const keepP=$('pu').value;$('pu').replaceChildren(...team.filter(u=>u.active).map(u=>new Option(u.name,u.name)));if(keepP)$('pu').value=keepP;
+  const keepP=$('pu').value;$('pu').replaceChildren(...team.filter(u=>u.active&&u.role!=='accountant').map(u=>new Option(u.name,u.name)));if(keepP)$('pu').value=keepP;
   const ps=plans.filter(p=>str(p.date).startsWith(pmonth)&&(pf==='All'||(pf==='Missed'?state(p)[0]==='Missed':!p.done&&p.date>=today()))),c=mk('div',null,ps.length?'card list':'card empty');
   ps.length?c.append(...ps.map(planRow)):c.textContent=!ready?'Loading schedule…':pf==='Missed'?'No missed entries in this month.':admin?'Nothing here yet. Add a shoot or paste the full month below.':'No shoots planned for you in this month.';
   $('p-list').replaceChildren(c);
@@ -393,6 +469,11 @@ function contact(u){
   const D=$('det'),l=mk('label','Email'),i=mk('input'),s=mk('button','Save','go'),c=mk('button','Cancel','alt');l.htmlFor=i.id='ke';i.type='email';i.value=u.email||'';l.append(i);D.replaceChildren(mk('h1',u.name),l,s,c);
   s.onclick=()=>{const e=i.value;$('dlg').close();change('setEmail',{id:u.id,email:e},u.name+' updated.'+(e.trim()?' To email them a PIN, press New PIN.':''))};c.onclick=()=>$('dlg').close();$('dlg').showModal();
 }
+function roleBox(u){
+  const D=$('det'),c=mk('button','Cancel','go');
+  D.replaceChildren(mk('h1','Role for '+u.name),...[['employee','Employee','Enters shoots and sees only their own.'],['accountant','Accountant','Sees every shoot and records payments. Cannot change shoots or people.'],['admin','Admin','Can do everything except change the owner.']].map(([k,t,d])=>{const b=mk('button',null,'alt'),i=mk('strong',t+(u.role===k?' (now)':''));b.style.cssText='text-align:start;font-weight:400';i.style.display='block';b.append(i,mk('small',d,'soft'));b.disabled=u.role===k;b.onclick=()=>{$('dlg').close();change('setUser',{id:u.id,role:k},u.name+' is now '+'an '+t.toLowerCase()+'.')};return b}),c);
+  c.onclick=()=>$('dlg').close();$('dlg').showModal();
+}
 function dropUser(u){
   const D=$('det'),y=mk('button','Delete '+u.name,'alt del'),c=mk('button','Cancel','go'),n=plans.filter(p=>p.uid===u.id&&!p.done&&p.date>=addDays(today(),-1)).length;
   D.replaceChildren(mk('h1','Delete '+u.name+'?'),mk('p','Their PIN stops working and they are signed out.'+(n?' '+shoots(n)+' still planned for them will be removed from the schedule.':'')+' Shoots they already saved stay in the reports. This cannot be undone.','soft'),y,c);
@@ -400,14 +481,14 @@ function dropUser(u){
 }
 function drawTeam(a){
   $('team').hidden=!admin;$('t-add').hidden=!admin;if(!admin)return;
-  $('t-help').textContent=owner?'Give each person their own name and PIN. An admin can do everything except change the owner. An employee sees only their own shoots.':'You are an admin. You can add people, give PINs, change roles and block. Only the owner can change the owner.';
+  $('t-help').textContent=owner?'Give each person their own name and PIN. An admin can do everything except change the owner. An accountant sees every shoot and records payments. An employee sees only their own shoots.':'You are an admin. You can add people, give PINs, change roles and block. Only the owner can change the owner.';
   const now=today().slice(0,7);
   $('t-list').replaceChildren(...team.map(u=>{const d=mk('div',null,'mem'),t=mk('span'),es=a.filter(e=>e.uid===u.id&&str(e.date).startsWith(now)),n=u.name;d.style.flexWrap='wrap';
     t.append(mk('strong',n+(u.id===me.id?' (you)':'')),mk('small',(u.active?u.role[0].toUpperCase()+u.role.slice(1):'Blocked')+', '+shoots(es.length)+' this month, '+rs(total(es))));d.append(t);
     const can=owner||u.role!=='owner',self=u.id===me.id;
     if(can){const q=mk('button',u.email?'Email':'Add email');q.onclick=()=>contact(u);if(u.role==='owner'){const c=mk('div',null,'chips');c.append(q);if(self){const w=mk('button','New PIN');w.onclick=()=>change('resetPin',{id:u.id},pinText);c.append(w)}d.append(c)}else u.q=q}
     if(u.role!=='owner'){const c=mk('div',null,'chips'),b=(l,a,x,ok)=>{const q=mk('button',l);q.onclick=()=>change(a,{id:u.id,...x},ok);c.append(q)};
-      if(!self)b(u.role==='admin'?'Make employee':'Make admin','setUser',{role:u.role==='admin'?'employee':'admin'},n+' updated.');
+      if(!self){const q=mk('button','Role');q.onclick=()=>roleBox(u);c.append(q)}
       b('New PIN','resetPin',{},pinText);if(!self)b(u.active?'Block':'Unblock','setUser',{active:!u.active},n+(u.active?' is blocked and signed out.':' can sign in again.'));
       c.append(u.q);delete u.q;
       if(!self){const q=mk('button','Delete','del');q.onclick=()=>dropUser(u);c.append(q)}
@@ -416,25 +497,33 @@ function drawTeam(a){
     return d}));
 }
 const pinText=x=>'Name: '+x.name+'   PIN: '+x.pin+'. '+(x.sent?.person?'Emailed to '+x.name+'.':'No email went to '+x.name+', so send it now.')+(x.sent?.office?' The office got a copy.':'');
-$('t-add').onsubmit=async ev=>{ev.preventDefault();$('us').disabled=true;await change('addUser',{name:$('un').value,admin:$('ur').value==='admin',email:$('ue').value},x=>{$('t-add').reset();return pinText(x)});$('us').disabled=false};
+$('t-add').onsubmit=async ev=>{ev.preventDefault();$('us').disabled=true;await change('addUser',{name:$('un').value,role:$('ur').value,admin:$('ur').value==='admin',email:$('ue').value},x=>{$('t-add').reset();return pinText(x)});$('us').disabled=false};
 function show(e){
   const D=$('det'),l=mk('dl'),x=mk('dl'),add=(o,k,v,c)=>{if(v)o.append(mk('dt',k,c),mk('dd',v,c))};
   add(l,'Topic',topic(e));add(l,'Shot for',plats(e).join(', '));add(l,'Date',dmy(e.date));add(l,'Location',[e.type,e.place].filter(Boolean).map(str).join(', '));add(l,'Filled by',str(e.by));if(e.ed?.at){const d=new Date(e.ed.at);if(!isNaN(d))add(l,'Last changed',str(e.ed.by)+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear())}
   for(const [k,n] of CATS)if(num(e.exp?.[k]))add(x,n,rs(num(e.exp[k])));
   add(x,'Total',rs(sumOf(e)),'t');
-  if(num(e.adv)){const b=num(e.adv)-sumOf(e);add(x,'Budget received',rs(num(e.adv)));add(x,b>=0?'To return':'Paid by crew',rs(Math.abs(b)))}
-  const c1=mk('div',null,'card'),c2=mk('div',null,'card');c1.append(l);c2.append(x);D.replaceChildren(mk('h1',name(e)),c1,c2);
+  
+  const c1=mk('div',null,'card'),c2=mk('div',null,'card');c1.append(l);c2.append(x);
+  const c3=mk('div',null,'card'),hd=mk('div',null,'head'),pl=mk('dl'),[pt,pc]=payTag(e),lf=leftOf(e),ov=paidOf(e)-sumOf(e),payer=admin||acct;c3.style.cssText='display:grid;gap:12px';hd.style.margin=0;hd.append(mk('h2','Payment'),mk('span',pt,'tag '+pc));
+  if(num(e.adv))add(pl,'Budget received first',rs(num(e.adv)));
+  for(const p of e.pays||[]){const v=mk('dd',rs(num(p.amount)));pl.append(mk('dt',dmy(p.date)+(p.note?', '+str(p.note):'')+' (by '+str(p.by)+')'),v);if(payer){const b=mk('button','Remove','link del');b.style.cssText='min-height:36px;padding:0;display:block;margin-left:auto;font-size:14px;color:var(--bad)';let sure=false;b.onclick=async()=>{if(!sure){sure=true;b.textContent='Remove this payment?';return}b.disabled=true;try{await api('unpay',{id:p.id});await load(true);reshow(e.id)}catch(x){b.disabled=false;b.textContent=x.message}};v.append(b)}}
+  add(pl,ov>0?'To return to the office':'Left to pay',rs(ov>0?ov:lf),'t');pl.style.gridTemplateColumns='minmax(0,1fr) auto';for(const v of pl.querySelectorAll('dd'))v.style.whiteSpace='nowrap';c3.append(hd,pl);
+  if(payer&&lf){const b=mk('button','Record payment','go');b.onclick=()=>payBox(name(e),[e],true);c3.append(b)}
+  D.replaceChildren(mk('h1',name(e)),c1,c2,c3);
   if(e.note){const n=mk('div',str(e.note),'card');n.style.whiteSpace='pre-wrap';n.style.overflowWrap='anywhere';D.append(n)}
   if(Array.isArray(e.photos)&&e.photos.length){const p=mk('div',null,'pics');for(const id of e.photos){const im=mk('img');im.alt='Receipt';im.style.cssText='width:100%;height:auto;min-height:84px';paint(im,e.id,id);p.append(im)}D.append(p)}
   const act=mk('div',null,'act'),ed=mk('button','Edit'),de=mk('button','Delete event','del'),cl=mk('button','Close','go');
   ed.onclick=()=>{$('dlg').close();fill({f:{date:str(e.date),content:name(e),shoot:topic(e),type:str(e.type),place:str(e.place),note:str(e.note),adv:num(e.adv)?cs(num(e.adv)):'',...Object.fromEntries(CATS.map(([k])=>['x-'+k,num(e.exp?.[k])?cs(num(e.exp[k])):'']))},photos:e.photos,chosen:plats(e),cur:{id:e.id,edit:true},dateTouched:true});if(!$('type').value)$('type').value='Other';keep();go('add')};
   de.onclick=()=>dropEvent(e,plans.find(p=>p.id===e.plan));
   cl.onclick=()=>$('dlg').close();
+  D.append(thread(e));openId=e.id;markSeen(e);
   if(admin){act.append(ed,de);D.append(act)}
+  else if(acct);
   else if(e.open){act.style.gridTemplateColumns='1fr';act.append(ed);D.append(mk('p','The office has allowed one edit. It locks again when you save.','soft'),act)}
   else if(e.req)D.append(mk('p','Locked. Your edit request is with the office.','soft'));
   else{const la=mk('label','This shoot is locked. What needs to change?'),i=mk('input'),b=mk('button','Request edit');la.htmlFor=i.id='why';i.maxLength=200;b.className='alt';la.append(i);b.onclick=()=>{const v=i.value.trim();if(!v){i.focus();i.placeholder='Write the reason first';return}$('dlg').close();change('request',{id:e.id,why:v},'Request sent to the office.')};D.append(la,b)}
-  D.append(cl);$('dlg').showModal();$('dlg').scrollTop=0;
+  D.append(cl);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
 
 /* ---- PDF ---- */
@@ -444,28 +533,28 @@ const wrap=s=>{const o=[''];for(const w of s.split(/\s+/)){if(o.at(-1)&&(o.at(-1
 
 const pdfName=()=>people.get(who)||str(pick()[0]?.by);
 function makePdf(){
-  const es=pick().reverse(),one=who?pdfName():'',t=total(es),adv=es.reduce((s,e)=>s+num(e.adv),0);
+  const es=pick().reverse(),one=who?pdfName():'',t=total(es),lf=leftAll(es);
   const p=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=14,B=[29,78,216];
   p.setFillColor(17,17,19).rect(0,0,W,28,'F');
   p.setTextColor(255).setFont('helvetica','bold').setFontSize(20).text('LONEWOLF',M,14);
   p.setFont('helvetica','normal').setFontSize(11).setTextColor(200).text('Production expense report'+(one&&!odd(one)?', '+one:''),M,21);
   p.setFont('helvetica','bold').setFontSize(16).setTextColor(255).text(label(month),W-M,17.500,{align:'right'});
-  const K=[['Total spent',rs(t)],['Shoots',String(es.length)],['Average per shoot',rs(t/es.length)],['Budget given',adv?rs(adv):'-']];
+  const K=[['Left to pay',rs(lf)],['Total spent',rs(t)],['Already paid',rs(t-lf)],['Shoots',String(es.length)]];
   K.forEach(([k,v],i)=>{const x=M+i*67.25;p.setFillColor(242,242,243).roundedRect(x,34,64,20,2,2,'F');p.setFont('helvetica','normal').setFontSize(9).setTextColor(98).text(k,x+4,41);p.setFont('helvetica','bold').setFontSize(15).setTextColor(...(i?[17,17,19]:B)).text(v,x+4,49)});
   const S={styles:{font:'helvetica',fontSize:8.500,cellPadding:{vertical:2.2,horizontal:1.6},lineColor:[223,223,227],lineWidth:{bottom:.2},textColor:17,overflow:'linebreak',valign:'middle'},headStyles:{fillColor:[17,17,19],textColor:255},footStyles:{fillColor:[232,237,252],textColor:17,fontStyle:'bold'},theme:'plain',margin:{left:M,right:M,top:14,bottom:16},showFoot:'lastPage',
     didParseCell(d){const s=str(d.cell.raw);if(d.section==='body'&&odd(s)){d.cell.pic=wrap(s);d.cell.text=[''];d.cell.styles.minCellHeight=5*d.cell.pic.length+2}},
     didDrawCell(d){if(!d.cell.pic)return;const w=d.cell.width-3,L=d.cell.pic;L.forEach((s,i)=>{const c=textImg(s);let h=5,iw=c.width/c.height*h;if(iw>w){h*=w/iw;iw=w}p.addImage(c.toDataURL('image/png'),'PNG',d.cell.x+1.5,d.cell.y+(d.cell.height-5*L.length)/2+5*i+(5-h)/2,iw,h)})}};
   const right=n=>d=>{S.didParseCell(d);if(d.column.index>=n)d.cell.styles.halign='right'},c=es.map(sumOf),cat=CATS.map(([k])=>es.reduce((s,e)=>s+num(e.exp?.[k]),0));
-  p.autoTable({...S,startY:60,head:[['Date','Content','Topic','Shot for','Location','Filled by','Booking','Travel','Food','Props','Equip.','Other','Total']],
-    body:es.map((e,i)=>[dmy(e.date),name(e),topic(e)||'-',plats(e).join(', ')||'-',[e.place,e.type].filter(Boolean).map(str).join(', '),str(e.by),...CATS.map(([k])=>num(e.exp?.[k])?cs(num(e.exp[k])):'-'),cs(c[i])]),
-    foot:[['Total','','','','','',...cat.map(cs),cs(t)]],
-    columnStyles:{0:{cellWidth:19},1:{minCellWidth:27},3:{cellWidth:22},5:{cellWidth:22},6:{cellWidth:17},7:{cellWidth:16},8:{cellWidth:16},9:{cellWidth:16},10:{cellWidth:16},11:{cellWidth:16},12:{cellWidth:20,fontStyle:'bold'}},didParseCell:right(6)});
+  p.autoTable({...S,startY:60,head:[['Date','Content','Topic','Shot for','Location','Filled by','Booking','Travel','Food','Props','Equip.','Other','Total','Paid','Left']],
+    body:es.map((e,i)=>[dmy(e.date),name(e),topic(e)||'-',plats(e).join(', ')||'-',[e.place,e.type].filter(Boolean).map(str).join(', '),str(e.by),...CATS.map(([k])=>num(e.exp?.[k])?cs(num(e.exp[k])):'-'),cs(c[i]),cs(Math.min(c[i],paidOf(e))),leftOf(e)?cs(leftOf(e)):'Paid']),
+    foot:[['Total','','','','','',...cat.map(cs),cs(t),cs(t-lf),cs(lf)]],
+    columnStyles:{0:{cellWidth:18},1:{minCellWidth:24},3:{cellWidth:20},5:{cellWidth:18},6:{cellWidth:15},7:{cellWidth:15},8:{cellWidth:15},9:{cellWidth:14},10:{cellWidth:15},11:{cellWidth:14},12:{cellWidth:17,fontStyle:'bold'},13:{cellWidth:17},14:{cellWidth:17,fontStyle:'bold'}},didParseCell:right(6)});
   const block=(head,body,w=130)=>p.autoTable({...S,startY:p.lastAutoTable.finalY+9,tableWidth:w,rowPageBreak:'avoid',head:[head],body,didParseCell:right(1)});
   const cnt=f=>k=>es.filter(e=>(f(e)||'Not set')===k).length,pf=e=>plats(e).join(' + ');
   block(['Content','Shoots','Spent'],group(es,name).map(([k,v])=>[k,cnt(name)(k),cs(v)]));
   block(['Shot for','Shoots','Spent'],group(es,pf).map(([k,v])=>[k,cnt(pf)(k),cs(v)]));
-  const by=new Map();for(const e of es){const o=by.get(e.uid)||{n:str(e.by),c:0,t:0,a:0};o.c++;o.t+=sumOf(e);o.a+=num(e.adv);by.set(e.uid,o)}
-  block(['Crew member','Shoots','Spent','Budget given','Balance'],[...by.values()].map(o=>[o.n,o.c,cs(o.t),o.a?cs(o.a):'-',o.a?(o.a>=o.t?'Return ':'Pay ')+cs(Math.abs(o.a-o.t)):'-']),170);
+  const by=new Map();for(const e of es){const o=by.get(e.uid)||{n:str(e.by),c:0,t:0,a:0};o.c++;o.t+=sumOf(e);o.a+=leftOf(e);by.set(e.uid,o)}
+  block(['Crew member','Shoots','Spent','Paid','Left to pay'],[...by.values()].map(o=>[o.n,o.c,cs(o.t),cs(o.t-o.a),o.a?cs(o.a):'Paid']),170);
   const nt=es.filter(e=>e.note||e.photos?.length);
   if(nt.length)p.autoTable({...S,startY:p.lastAutoTable.finalY+9,head:[['Date','Content','Notes','Receipts']],body:nt.map(e=>[dmy(e.date),name(e),str(e.note).replace(/[\u2018\u2019]/g,"'").replace(/[\u2013\u2014]/g,'-'),e.photos?.length||'-']),columnStyles:{0:{cellWidth:19},1:{cellWidth:60},3:{cellWidth:20}}});
   const ms=plans.filter(x=>str(x.date).startsWith(month)&&(!who||x.uid===who)&&state(x)[0]==='Missed');
@@ -483,17 +572,20 @@ $('pdf').onclick=async()=>{
 
 /* ---- sign in and data ---- */
 function setData(x){
-  me=x.me;owner=me.role==='owner';admin=owner||me.role==='admin';team=x.team||[];plans=(x.plans||[]).sort((a,b)=>str(a.date).localeCompare(str(b.date)));appUrl=str(x.appUrl);
+  me=x.me;owner=me.role==='owner';admin=owner||me.role==='admin';acct=me.role==='accountant';team=x.team||[];plans=(x.plans||[]).sort((a,b)=>str(a.date).localeCompare(str(b.date)));appUrl=str(x.appUrl);
   rowsAll=x.items.sort((a,b)=>str(b.date).localeCompare(str(a.date))||str(b.at).localeCompare(str(a.at)));
   people.clear();for(const u of team)people.set(u.id,u.name);
   ready=true;$('me').hidden=false;$('me').textContent=me.name.split(' ')[0];$('picbox').hidden=false;$('save').disabled=busy>0;
-  if(!admin){who='';if(tab==='team')go('home')}mode();render();
+  if(!admin){if(!acct)who='';if(tab==='team')go('home')}
+  try{seen=JSON.parse(store('lw-seen'))||{}}catch{seen={}}if(seen.u!==me.id){seen={u:me.id,all:new Date(Date.now()-7*864e5).toISOString()};store('lw-seen',JSON.stringify(seen))}
+  const show4={home:!acct,plan:!acct,pay:admin||acct,months:true};for(const b of document.querySelectorAll('#tabs button'))b.hidden=!show4[b.dataset.t];$('tabs').style.setProperty('--n',Object.values(show4).filter(Boolean).length);
+  if(acct&&['home','up','plan','add'].includes(tab))go('pay');mode();render();liveThread();
 }
 async function load(force){
   if(!token||(loading&&!force))return;loading=true;
   try{const x=await api('load'),k=JSON.stringify(x);if(force||k!==sig){sig=k;setData(x)}}finally{loading=false}
 }
-function signOut(){token='';me=null;ready=false;sig='';rowsAll=[];team=[];plans=[];pix.clear();store('lw-token','');$('me').hidden=$('team').hidden=true;$('dlg').close();render();if(!$('nd').open)$('nd').showModal()}
+function signOut(){token='';me=null;ready=false;sig='';rowsAll=[];team=[];plans=[];pix.clear();store('lw-token','');$('me').hidden=$('team').hidden=true;acct=admin=owner=false;$('dlg').close();render();if(!$('nd').open)$('nd').showModal()}
 $('me').onclick=()=>{const D=$('det'),o=mk('button','Sign out','alt del'),c=mk('button','Close','go');D.replaceChildren(mk('h1',me.name),mk('p',me.role[0].toUpperCase()+me.role.slice(1)+'. You stay signed in on this phone. If you sign out, you need your PIN to come back.','soft'),o,c);o.onclick=()=>{store('lw-draft','');signOut();say('')};c.onclick=()=>$('dlg').close();$('dlg').showModal()};
 $('nd').oncancel=e=>e.preventDefault();
 $('nf').onsubmit=async ev=>{
