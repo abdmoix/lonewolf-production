@@ -107,6 +107,7 @@ textarea{min-height:84px;resize:vertical}
 <form class="card" id="l-msg" novalidate style="display:grid;gap:14px"><h2>What Luna says</h2>
 <label for="lg-t"><span>Message to the group <small>(the link is added at the end)</small></span><textarea id="lg-t" maxlength="600" style="min-height:170px"></textarea></label>
 <label for="lc-t"><span>Message to a chosen person <small>(starts with their name, then the date, time, place and link are added)</small></span><textarea id="lc-t" maxlength="400" style="min-height:100px"></textarea></label>
+<p class="msg" id="l-link" style="white-space:normal"></p>
 <button class="go" id="l-save">Save messages</button></form>
 </section>
 <section id="s-cast" hidden>
@@ -115,7 +116,7 @@ textarea{min-height:84px;resize:vertical}
 <div id="c-list"></div>
 <form class="card" id="c-add" novalidate style="display:grid;gap:14px"><h2>Add a character</h2>
 <label for="cn">Name<input id="cn" maxlength="60" autocomplete="off"></label>
-<label for="cp">WhatsApp number<input id="cp" type="tel" inputmode="tel" maxlength="30" placeholder="0300 1234567" autocomplete="off"></label>
+<label for="cp"><span>WhatsApp number <small>(optional)</small></span><input id="cp" type="tel" inputmode="tel" maxlength="30" placeholder="0300 1234567" autocomplete="off"></label>
 <label for="ca"><span>About <small>(optional)</small></span><input id="ca" maxlength="120" placeholder="Such as comedy, 25 to 30, own bike" autocomplete="off"></label>
 <button class="go" id="cs">Add character</button></form>
 </section>
@@ -469,22 +470,24 @@ const wd=d=>{const[y,m,n]=d.split('-').map(Number);return['Sun','Mon','Tue','Wed
 /* Luna in the WhatsApp group: choose the days, press Send once, the answers fill in by themselves. */
 function drawLuna(){
   const c=$('l-ask');c.hidden=!crew||!ready;if(c.hidden)return;
-  const days=luna.days;if(!days.length||!cast.length){c.replaceChildren(mk('h2','Ask your group'),mk('p',!cast.length?'First add your characters with their WhatsApp numbers. Then Luna can ask them all with one message.':admin?'Add the coming shoots in Schedule first. Luna asks about those days.':'The office has not added coming shoots yet. Luna asks about those days.','soft'));if(!cast.length){const b=mk('button','Add characters','go');b.style.marginTop='12px';b.onclick=()=>go('cast');c.append(b)}return}
+  const days=luna.days;if(!days.length||!cast.length){c.replaceChildren(mk('h2','Ask your group'),mk('p',!cast.length?'First add the names of your characters. Then Luna can ask them all with one message.':admin?'Add the coming shoots in Schedule first. Luna asks about those days.':'The office has not added coming shoots yet. Luna asks about those days.','soft'));if(!cast.length){const b=mk('button','Add characters','go');b.style.marginTop='12px';b.onclick=()=>go('cast');c.append(b)}return}
   const asked=luna.sent?luna.dates.filter(d=>days.includes(d)):[],pick=new Set((lDays||(asked.length?asked:days)).filter(d=>days.includes(d))),ch=mk('div',null,'chips'),g=mk('button',luna.sent?'Send to the group again':'Send to the WhatsApp group','go');
   ch.style.margin='12px 0';ch.append(...days.map(d=>chip(wd(d),pick.has(d),b=>{pick.has(d)?pick.delete(d):pick.add(d);lDays=[...pick];b.setAttribute('aria-pressed',pick.has(d));g.disabled=!pick.size})));g.disabled=!pick.size;g.onclick=()=>groupBox([...pick]);
   c.replaceChildren(mk('h2','Ask your group'),mk('p','Everyone opens one link, taps their name, then Yes or No for each day. About 10 seconds, no typing.','soft'),ch,g);
   if(asked.length){const left=cast.filter(x=>asked.some(d=>!luna.free.some(f=>f.cast===x.id&&f.date===d))),p=mk('p',left.length?cast.length-left.length+' of '+cast.length+' answered. Still waiting for '+left.map(x=>x.name).join(', ')+'.':'Everyone has answered.','soft');p.style.marginTop='12px';c.append(p);
     if(left.length){const b=mk('button','Remind them in the group','alt');b.style.cssText='width:100%;background:var(--btn);margin-top:12px';b.onclick=()=>groupBox(asked,true);c.append(b)}}
 }
+/* Links use the address this app is opened on, so a new web address needs no other change. */
+const here=t=>str(t).split('https://abdmoix.github.io/lonewolf-production/').join(location.origin+location.pathname.replace(/[^/]*$/,''));
 function groupBox(dates,remind,fresh){
-  const l=mk('label','Message'),t=mk('textarea'),g=mk('a','Open WhatsApp','go'),bk=mk('button','Close','alt'),n=mk('button','Make a new link','alt'),w=mk('p','Getting the message ready…','soft');t.id=l.htmlFor='g-m';t.style.minHeight='230px';l.append(t);
-  g.style.cssText='display:grid;place-content:center;text-decoration:none;font-weight:600;opacity:.5;pointer-events:none';g.target='_blank';g.rel='noopener';bk.onclick=()=>$('dlg').close();n.onclick=()=>groupBox(dates,remind,true);open1(mk('h1',remind?'Remind the group':'Ask the group'),w,l,g,bk,n);
-  api('group',{dates,remind:!!remind,fresh:!!fresh}).then(x=>{t.value=x.text;const u=()=>g.href='https://wa.me/?text='+encodeURIComponent(t.value);u();t.oninput=u;g.style.opacity='';g.style.pointerEvents='';w.textContent=fresh?'This is a new link. The old one no longer works.':'WhatsApp opens. Choose your group there and press Send. The answers come into the app by themselves.';
+  const l=mk('label','Message'),t=mk('textarea'),g=mk('a','Open WhatsApp','go'),bk=mk('button','Close','alt'),n=mk('button','Make a new link','alt'),cp=mk('button','Copy the message','alt'),w=mk('p','Getting the message ready…','soft');t.id=l.htmlFor='g-m';t.style.minHeight='120px';l.append(t);const lk=mk('p',null,'msg');lk.style.whiteSpace='normal';lk.hidden=true;
+  g.style.cssText='display:grid;place-content:center;text-decoration:none;font-weight:600;opacity:.5;pointer-events:none';g.target='_blank';g.rel='noopener';bk.onclick=()=>$('dlg').close();n.onclick=()=>groupBox(dates,remind,true);open1(mk('h1',remind?'Remind the group':'Ask the group'),w,l,lk,g,cp,bk,n);
+  cp.disabled=true;api('group',{dates,remind:!!remind,fresh:!!fresh}).then(x=>{x.text=here(x.text);t.value=x.text;const link=x.text.match(/https:\S+$/)[0],full=()=>t.value.includes(link)?t.value:t.value.trim()+'\n\n'+link,u=()=>{g.href='https://wa.me/?text='+encodeURIComponent(full());t.style.height='auto';t.style.height=t.scrollHeight+4+'px';lk.hidden=t.value.includes(link)};u();t.oninput=u;lk.replaceChildren(mk('small','Link added at the end'),link);cp.disabled=false;cp.onclick=async()=>{try{await navigator.clipboard.writeText(full());cp.textContent='Copied. Paste it in your group.';api('groupSent',{}).then(()=>load(true)).catch(()=>{})}catch{t.focus();t.select();w.textContent='Copy did not work. The message is selected, copy it by hand.'}};g.style.opacity='';g.style.pointerEvents='';w.textContent=fresh?'This is a new link. The old one no longer works.':'WhatsApp opens. Choose your group there and press Send. The answers come into the app by themselves.';
     g.onclick=()=>{api('groupSent',{}).then(()=>load(true)).then(()=>{lDays=null;drawLuna();$('dlg').close()}).catch(e=>{w.textContent=e.message})}}).catch(e=>{w.textContent=e.message;w.className='del'});
 }
 $('l-msg').onsubmit=async ev=>{ev.preventDefault();$('l-save').disabled=true;await change('saveLuna',{group:$('lg-t').value,chosen:$('lc-t').value},()=>'Luna will use the new messages.');$('l-save').disabled=false};
 function drawCast(){
-  drawLuna();$('b-head').textContent=admin?'Coming shoots':'Answers by day';for(const[i,k]of[['lg-t','group'],['lc-t','chosen']])if(document.activeElement!==$(i)&&$(i).dataset.was!==luna.opt[k]){$(i).value=luna.opt[k];$(i).dataset.was=luna.opt[k]}
+  drawLuna();$('l-link').replaceChildren(mk('small','Link Luna adds at the end of the group message'),here(luna.link)||'It is made the first time you press Send to the WhatsApp group.');$('b-head').textContent=admin?'Coming shoots':'Answers by day';for(const[i,k]of[['lg-t','group'],['lc-t','chosen']])if(document.activeElement!==$(i)&&$(i).dataset.was!==luna.opt[k]){$(i).value=luna.opt[k];$(i).dataset.was=luna.opt[k]}
   const f=$('follow');
   const need=admin?plans.filter(p=>live(p)&&p.date<=addDays(today(),7)&&mains(p).some(b=>b.status!=='yes')):[];f.hidden=!need.length;$('b-n').hidden=!need.length;$('b-n').textContent=need.length;
   f.replaceChildren(mk('h2','To follow up'),...need.map(p=>{const b=mk('button',null,'pp'),i=mk('span'),m=mains(p),n=s=>m.filter(b=>b.status===s).length,no=n('no');
@@ -497,7 +500,7 @@ function drawCast(){
     b.append(i,l.children.length?l:mk('span','No characters yet. Tap to add them.','soft'));b.onclick=()=>showPlan(p);return b}):[none]));
   if(!admin&&crew)$('b-list').replaceChildren(...(luna.days.length?luna.days.map(d=>{const b=mk('div',null,'card shoot'),l=mk('dl',null,'who');for(const[t,a]of[['Can come','yes'],['Cannot come','no'],['No answer','']]){const x=canCome(d,a);if(x.length)l.append(mk('dt',t),mk('dd',x.map(c=>c.name).join(', ')))}b.append(mk('strong',wd(d)),l);return b}):[none]));
   const c=mk('div',null,cast.length?'card list':'card empty');cast.length?c.append(...cast.map(x=>{const d=mk('div',null,'mem'),t=mk('span'),k=mk('div',null,'chips'),e=mk('button','Edit'),n=books.filter(b=>b.cast===x.id&&b.kind==='main'&&plans.some(p=>p.id===b.plan&&live(p))).length;
-    t.append(mk('strong',x.name),mk('small',[x.about,'number ends in '+x.end,n?shoots(n)+' coming up':''].filter(Boolean).join(', ')));e.onclick=()=>castBox(x);k.append(e);d.append(t,k);return d})):c.textContent=ready?'No characters yet. Add the first one below.':'Loading…';$('c-list').replaceChildren(c);
+    t.append(mk('strong',x.name),mk('small',[x.about,x.end?'number ends in '+x.end:'',n?shoots(n)+' coming up':''].filter(Boolean).join(', ')));e.onclick=()=>castBox(x);k.append(e);d.append(t,k);return d})):c.textContent=ready?'No characters yet. Add the first one below.':'Loading…';$('c-list').replaceChildren(c);
 }
 $('c-add').onsubmit=async ev=>{ev.preventDefault();$('cs').disabled=true;const n=$('cn').value.trim();await change('saveCast',{name:n,phone:$('cp').value,about:$('ca').value},()=>{$('c-add').reset();return n+' is added.'});$('cs').disabled=false};
 function field(t,id,o){const l=mk('label',t),i=mk('input');l.htmlFor=i.id=id;Object.assign(i,o);l.append(i);return[l,i]}
@@ -506,7 +509,7 @@ async function act2(b,a,d,then){const t=b.textContent;b.disabled=true;b.textCont
 const open1=(...k)=>{openId='';$('det').replaceChildren(...k);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
 const again=id=>{const p=plans.find(p=>p.id===id);p?showPlan(p):$('dlg').close()};
 function castBox(x){
-  const [nl,ni]=field('Name','x-n',{value:x.name,maxLength:60}),[pl,pi]=field('New WhatsApp number','x-p',{type:'tel',maxLength:30,placeholder:'Leave empty to keep the one ending in '+x.end}),[al,ai]=field('About','x-a',{value:x.about,maxLength:120}),s=mk('button','Save','go'),d=mk('button','Delete '+x.name,'alt del'),c=mk('button','Cancel','alt');let sure=false;
+  const [nl,ni]=field('Name','x-n',{value:x.name,maxLength:60}),[pl,pi]=field('New WhatsApp number','x-p',{type:'tel',maxLength:30,placeholder:x.end?'Leave empty to keep the one ending in '+x.end:'Optional'}),[al,ai]=field('About','x-a',{value:x.about,maxLength:120}),s=mk('button','Save','go'),d=mk('button','Delete '+x.name,'alt del'),c=mk('button','Cancel','alt');let sure=false;
   s.onclick=()=>act2(s,'saveCast',{id:x.id,name:ni.value,phone:pi.value,about:ai.value},()=>{$('dlg').close();say('Saved.')});
   d.onclick=()=>{if(!sure){sure=true;d.textContent='Delete, and take off all coming shoots?';return}act2(d,'removeCast',{id:x.id},()=>{$('dlg').close();say(x.name+' is deleted.')})};c.onclick=()=>$('dlg').close();open1(mk('h1',x.name),nl,pl,al,s,...(admin?[d]:[]),c);
 }
@@ -536,7 +539,7 @@ function addBox(p){
 function askBox(p,b){
   const l=mk('label','Message'),t=mk('textarea'),g=mk('a','Open WhatsApp','go'),bk=mk('button','Back','alt'),w=mk('p','Getting the message ready…','soft');t.id=l.htmlFor='k-m';t.style.minHeight='250px';l.append(t);
   g.style.cssText='display:grid;place-content:center;text-decoration:none;font-weight:600;opacity:.5;pointer-events:none';g.target='_blank';g.rel='noopener';bk.onclick=()=>again(p.id);open1(mk('h1',(b.asked?'Ask '+b.name+' again':'Ask '+b.name)),w,l,g,bk);
-  api('ask',{id:b.id}).then(x=>{t.value=x.text;const u=()=>g.href=x.to+'?text='+encodeURIComponent(t.value);u();t.oninput=u;g.style.opacity='';g.style.pointerEvents='';w.textContent='WhatsApp opens with this message. Press Send there. The answer comes into the app by itself.';
+  api('ask',{id:b.id}).then(x=>{t.value=here(x.text);const u=()=>g.href=x.to+'?text='+encodeURIComponent(t.value);u();t.oninput=u;g.style.opacity='';g.style.pointerEvents='';w.textContent=''+(cast.find(c=>c.id===b.cast)?.end?'WhatsApp opens their chat with this message. Press Send there.':'WhatsApp opens. Choose your group or their chat, then press Send.')+' The answer comes into the app by itself.';
     g.onclick=()=>{api('asked',{id:b.id}).then(()=>load(true)).then(()=>again(p.id)).catch(e=>{w.textContent=e.message})}}).catch(e=>{w.textContent=e.message;w.className='del'});
 }
 function extraBox(p,b){

@@ -38,7 +38,7 @@ button{font:inherit;font-weight:600;min-height:56px;padding:8px 16px;border:0;bo
 </main>
 <script>
 {
-const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',$=i=>document.getElementById(i),KEY=location.hash.slice(1),GROUP=KEY.length===32;
+const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',$=i=>document.getElementById(i),KEY=location.hash.slice(1),GROUP=KEY.length===10;
 const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const only=(...s)=>{for(const i of ['ask','why','change','retry','names','pick'])$(i).hidden=!s.includes(i)};
