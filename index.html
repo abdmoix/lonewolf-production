@@ -42,6 +42,7 @@ main>section,form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{background:var(--card);border-radius:16px;padding:16px;text-align:start;display:grid;gap:2px;align-content:start;font-weight:400}.box strong{font-size:19px}.box b{font-size:17px;margin-top:10px;overflow-wrap:anywhere}.box .tag{justify-self:start;margin-top:8px}
 .pp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;text-align:start;border-radius:0;font-weight:400}.pp+.pp{border-top:1px solid var(--line)}.pp strong,.pp small{display:block;overflow-wrap:anywhere}.pp small{color:var(--soft)}.pp b{flex:none}
 .meter{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;margin-bottom:16px}.meter i{display:block;height:100%;width:0;background:#6fd08a}.two b{display:block;font-size:18px}.two>span+span{text-align:end}
+#b-n{background:var(--bad);color:var(--card);border-radius:99px;padding:0 6px;margin-inline-start:4px;font-size:12px}.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}.who dt{font-size:14px}.who dd{text-align:start}.shoot{width:100%;text-align:start;font-weight:400;display:grid;gap:12px;color:inherit}
 .cst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0}.cst+.cst{border-top:1px solid var(--line)}.cst small{display:block;color:var(--soft)}.cst button{background:var(--bg);font-size:15px}.cst .go{background:var(--acc);width:auto;min-height:44px}.cst .chips{justify-content:end;align-items:center}
 .amt{text-align:end}.amt .tag{display:inline-block;margin-top:5px}
 .pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0}.pay+.pay{border-top:1px solid var(--line)}.pay small{display:block;color:var(--soft)}.pay button{background:var(--acc);color:var(--on)}
@@ -56,7 +57,6 @@ header #team{margin-inline-start:auto}
 <button class="hero open" id="h-open"><span class="soft" id="h-month"></span><span class="tot" id="h-total">Rs 0</span><span class="foot"><b id="h-count">0 shoots</b><span id="h-go"></span></span></button>
 <button class="go" id="h-new">Add a shoot</button>
 <div id="todo" class="card" hidden></div>
-<div id="follow" class="card" hidden></div>
 <div id="reqs" class="card" hidden></div>
 <div id="in-home" class="card" hidden></div>
 <div class="head"><h2>Coming up</h2><button class="link" id="u-all">See all</button></div>
@@ -84,7 +84,7 @@ textarea{min-height:84px;resize:vertical}
 <div id="u-page" style="display:grid;gap:14px"></div>
 </section>
 <section id="s-plan" hidden>
-<div class="head" style="margin:0"><h1>Schedule</h1><button class="link" id="to-cast" hidden>Characters</button></div>
+<h1>Schedule</h1>
 <div class="month"><button id="pprev" aria-label="Previous month">‹</button><h2 id="pname"></h2><button id="pnext" aria-label="Next month">›</button></div>
 <div class="chips scroll" id="p-f"></div>
 <div id="p-list"></div>
@@ -96,6 +96,13 @@ textarea{min-height:84px;resize:vertical}
 <form class="card" id="p-many" novalidate style="display:grid;gap:14px"><h2>Paste a full month</h2>
 <label for="ptxt"><span>Copy the rows from Excel or Google Sheets and paste them here.<br><small>Columns in this order: Date, Person, Content, Topic, Place. Dates are day first, like 05/01/2027.</small></span><textarea id="ptxt" style="min-height:130px"></textarea></label><button class="go">Add all rows</button></form>
 </div>
+</section>
+<section id="s-bot" hidden>
+<div class="head" style="margin:0"><h1>Bot</h1><button class="link" id="to-cast">Characters</button></div>
+<p class="soft">Who is coming, who is not, and who you still have to ask.</p>
+<div id="follow" class="card" hidden></div>
+<h2 style="margin-top:8px">Coming shoots</h2>
+<div id="b-list" style="display:grid;gap:14px"></div>
 </section>
 <section id="s-cast" hidden>
 <div class="head" style="margin:0"><h1>Characters</h1><button class="link" id="c-back">Back</button></div>
@@ -207,6 +214,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:20
 <nav id="tabs" aria-label="Main"><div class="w">
 <button data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Schedule</button>
+<button data-t="bot" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v1.500M15 13v1.500M2 12v3M22 12v3"/></svg><span>Bot<b id="b-n" hidden></b></span></button>
 <button data-t="pay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Payments</button>
 <button data-t="months"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></svg>Months</button>
 </div></nav>
@@ -257,11 +265,11 @@ async function api(action,data){
 }
 function say(t,stay){clearTimeout(timer);$('msg').textContent=t||'';$('toast').hidden=!t;if(t&&!stay)timer=setTimeout(()=>say(''),6000)}
 $('tx').onclick=()=>say('');
-const TOP={cast:'plan',up:'home',add:'home',month:'months'};
-function go(t){if(acct&&['home','up','plan','add'].includes(t))t='pay';tab=t;for(const n of ['home','up','plan','cast','pay','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+const TOP={cast:'bot',up:'home',add:'home',month:'months'};
+function go(t){if(acct&&['home','up','plan','add'].includes(t))t='pay';tab=t;for(const n of ['home','up','plan','bot','cast','pay','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
 for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>go(b.dataset.t);
 const openMonth=(m,from)=>{month=m;who='';back=from;$('where').open=false;render();go('month')};
-$('team').onclick=()=>go('team');$('to-cast').onclick=()=>go('cast');$('c-back').onclick=()=>go('plan');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
+$('team').onclick=()=>go('team');$('to-cast').onclick=()=>go('cast');$('c-back').onclick=()=>go('bot');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
 $('m-back').onclick=()=>{if(who&&(admin||acct)){who='';render();scrollTo(0,0)}else go(back==='home'?'home':'months')};
 
 /* ---- form ---- */
@@ -452,10 +460,15 @@ const live=p=>!p.done&&p.date>=today();
 const bState=b=>b.kind==='out'?['Not coming','miss']:b.kind==='extra'?['Extra','']:b.status==='yes'?['Coming','ok']:b.status==='no'?['Not coming','miss']:b.status==='waiting'?['No reply yet','wait']:['Not asked',''];
 const count=p=>{const m=mains(p);return m.length?m.filter(b=>b.status==='yes').length+' of '+m.length+' coming':''};
 function drawCast(){
-  $('to-cast').hidden=!admin;const f=$('follow');
-  const need=admin?plans.filter(p=>live(p)&&p.date<=addDays(today(),7)&&mains(p).some(b=>b.status!=='yes')):[];f.hidden=!need.length;
-  f.replaceChildren(mk('h2','Characters to follow up'),...need.map(p=>{const b=mk('button',null,'pp'),i=mk('span'),m=mains(p),n=s=>m.filter(b=>b.status===s).length,no=n('no');
+  const f=$('follow');
+  const need=admin?plans.filter(p=>live(p)&&p.date<=addDays(today(),7)&&mains(p).some(b=>b.status!=='yes')):[];f.hidden=!need.length;$('b-n').hidden=!need.length;$('b-n').textContent=need.length;
+  f.replaceChildren(mk('h2','To follow up'),...need.map(p=>{const b=mk('button',null,'pp'),i=mk('span'),m=mains(p),n=s=>m.filter(b=>b.status===s).length,no=n('no');
     i.append(mk('strong',str(p.content)),mk('small',dmy(p.date)+': '+[no?no+' not coming':'',n('waiting')?n('waiting')+' no reply yet':'',n('')?n('')+' not asked':''].filter(Boolean).join(', ')));b.append(i,mk('span',count(p),'tag '+(no?'miss':'wait')));b.onclick=()=>showPlan(p);return b}));
+  const ahead=admin?plans.filter(live):[],none=mk('div',ready?'No shoots ahead. Add them in Schedule.':'Loading shoots…','card empty');
+  $('b-list').replaceChildren(...(ahead.length?ahead.map(p=>{const b=mk('button',null,'card shoot'),i=mk('span'),l=mk('dl',null,'who'),m=mains(p),names=(t,x)=>{if(x.length)l.append(mk('dt',t),mk('dd',x.map(b=>b.name).join(', ')))};
+    const st=mk('strong',str(p.content));st.style.display='block';i.append(st,mk('small',[dmy(p.date),p.place,p.name].filter(Boolean).join(', '),'soft'));
+    names('Coming',m.filter(b=>b.status==='yes'));names('Not coming',[...m.filter(b=>b.status==='no'),...ofPlan(p).filter(b=>b.kind==='out')]);names('No reply yet',m.filter(b=>b.status==='waiting'));names('Not asked',m.filter(b=>!b.status));names('Extras',extras(p));
+    b.append(i,l.children.length?l:mk('span','No characters yet. Tap to add them.','soft'));b.onclick=()=>showPlan(p);return b}):[none]));
   const c=mk('div',null,cast.length?'card list':'card empty');cast.length?c.append(...cast.map(x=>{const d=mk('div',null,'mem'),t=mk('span'),k=mk('div',null,'chips'),e=mk('button','Edit'),n=books.filter(b=>b.cast===x.id&&b.kind==='main'&&plans.some(p=>p.id===b.plan&&live(p))).length;
     t.append(mk('strong',x.name),mk('small',[x.about,'number ends in '+x.end,n?shoots(n)+' coming up':''].filter(Boolean).join(', ')));e.onclick=()=>castBox(x);k.append(e);d.append(t,k);return d})):c.textContent=ready?'No characters yet. Add the first one below.':'Loading…';$('c-list').replaceChildren(c);
 }
@@ -652,9 +665,9 @@ function setData(x){
   rowsAll=x.items.sort((a,b)=>str(b.date).localeCompare(str(a.date))||str(b.at).localeCompare(str(a.at)));
   people.clear();for(const u of team)people.set(u.id,u.name);
   ready=true;$('me').hidden=false;$('me').textContent=me.name.split(' ')[0];$('picbox').hidden=false;$('save').disabled=busy>0;
-  if(!admin){if(!acct)who='';if(tab==='team')go('home')}
+  if(!admin){if(!acct)who='';if(['team','bot','cast'].includes(tab))go('home')}
   try{seen=JSON.parse(store('lw-seen'))||{}}catch{seen={}}if(seen.u!==me.id){seen={u:me.id,all:new Date(Date.now()-7*864e5).toISOString()};store('lw-seen',JSON.stringify(seen))}
-  const show4={home:!acct,plan:!acct,pay:admin||acct,months:true};for(const b of document.querySelectorAll('#tabs button'))b.hidden=!show4[b.dataset.t];$('tabs').style.setProperty('--n',Object.values(show4).filter(Boolean).length);
+  const show4={home:!acct,plan:!acct,bot:admin,pay:admin||acct,months:true};for(const b of document.querySelectorAll('#tabs button'))b.hidden=!show4[b.dataset.t];$('tabs').style.setProperty('--n',Object.values(show4).filter(Boolean).length);
   if(acct&&['home','up','plan','add'].includes(tab))go('pay');mode();render();liveThread();
 }
 async function load(force){
