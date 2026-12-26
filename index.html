@@ -263,7 +263,7 @@ function drawPlats(){$('plats').replaceChildren(...PLATS.map(p=>chip(p,chosen.in
 async function paint(im,id,photo){try{if(!pix.has(photo))pix.set(photo,'data:image/jpeg;base64,'+(await api('photo',{id,photo})).data);im.src=pix.get(photo)}catch{im.alt='Receipt did not load'}}
 function drawPics(){$('pics').replaceChildren(...photos.map(id=>{const f=mk('figure'),im=mk('img'),b=mk('button','×');typeof id==='string'?paint(im,cur?.id,id):im.src='data:image/jpeg;base64,'+id.data;im.alt='Receipt';b.type='button';b.setAttribute('aria-label','Remove photo');b.onclick=()=>{photos=photos.filter(p=>p!==id);drawPics();keep()};f.append(im,b);return f}))}
 function mode(){const e=!!cur?.edit;$('ftitle').textContent=e?'Edit shoot':'New shoot';$('save').textContent=e?'Save changes':'Save shoot';$('cancel').textContent=e?'Cancel edit':'Back';const pl=!!cur?.plan,soon=!e&&$('date').value>today();$('later').hidden=!(pl||soon&&admin);$('save').hidden=soon;$('lockhint').hidden=admin||soon;
-  $('early').hidden=!(pl||soon);$('early').textContent=soon&&!pl?admin?'This date has not come yet. Save for later puts the shoot on your schedule with these details. Finish and save it on the shoot day.':'This date has not come yet, so the shoot cannot be saved. If it already happened, correct the shoot date above. The office adds upcoming shoots.':soon?'Add what you already know, such as the place and booking. Fill in the rest on the shoot day or the day after.':'Not sure about every amount yet? Use Save for later. You have until the day after the shoot.'}
+  $('early').hidden=!(pl||soon);$('early').textContent=soon&&!pl?admin?'This date has not come yet. Save for later puts the shoot on your schedule with these details. Finish and save it on the shoot day.':'This date has not come yet, so the shoot cannot be saved. If it already happened, correct the shoot date above. The office adds upcoming shoots.':soon?'This shoot is on '+dmy($('date').value)+'. Until then, Save for later keeps these details. The Save shoot button appears here on the shoot day.':'Not sure about every amount yet? Use Save for later. You have until the day after the shoot.'}
 function fill(d){
   for(const i of [...TEXT,...AMT,'date'])if(d.f?.[i]!=null)$(i).value=d.f[i];
   photos=Array.isArray(d.photos)?d.photos.slice():[];chosen=Array.isArray(d.chosen)?d.chosen.slice():[];cur=d.cur||null;dateTouched=!!d.dateTouched;
@@ -443,7 +443,7 @@ function planRow(p){
 }
 function drawPlans(){
   const mine=plans.filter(p=>p.uid===me?.id&&!p.done&&p.date<=addDays(today(),1)&&(p.date>=addDays(today(),-1)||str(p.date).startsWith(today().slice(0,7))));$('todo').hidden=!mine.length;
-  $('todo').replaceChildren(mk('h2','Shoots to enter'),...mine.map(p=>{const d=mk('div',null,'req'),b=mk('button',act1(p),'go'),s=state(p)[0];d.append(mk('strong',str(p.content)),mk('p',dmy(p.date)+(p.place?', '+p.place:'')+(s==='Tomorrow'?'. Day 1 of 3: add what you already know.':s==='Today'?'. Day 2 of 3: shoot day.':s==='Last day'?'. Day 3 of 3: last day to fill it.':'. The 3 days are over. The office has been told.')+(p.draft?' Details saved.':''),'soft'),b);b.style.cssText='min-height:44px;margin-top:10px';b.onclick=()=>enter(p);return d}));
+  $('todo').replaceChildren(mk('h2','Shoots to enter'),...mine.map(p=>{const d=mk('div',null,'req'),b=mk('button',act1(p),'go'),s=state(p)[0];d.append(mk('strong',str(p.content)),mk('p',dmy(p.date)+(p.place?', '+p.place:'')+(s==='Tomorrow'?'. Day 1 of 3: add what you already know.':s==='Today'?'. Day 2 of 3: shoot day.':s==='Last day'?'. Day 3 of 3: last day to fill it.':'. The 3 days are over. The office has been told.')+(p.draft?p.date>today()?' Details saved. Finish it on the shoot day.':' Details saved, now finish and save it.':''),'soft'),b);b.style.cssText='min-height:44px;margin-top:10px';b.onclick=()=>enter(p);return d}));
   const up=plans.filter(p=>!p.done&&p.date>=today()),box=ps=>{const c=mk('div',null,ps.length?'card list':'card empty');ps.length?c.append(...ps.map(planRow)):c.textContent=ready?'No upcoming shoots.'+(admin?' Add them in Schedule.':''):'Loading shoots…';return c};
   const next=up.filter(p=>!mine.includes(p));$('u-all').hidden=!up.length;$('u-list').replaceChildren(box(next.slice(0,3)));if(!next.length&&up.length)$('u-list').firstChild.textContent='Nothing else is planned yet.';$('u-line').textContent=up.length?shoots(up.length)+' from today onward':'';
   $('u-page').replaceChildren(...(up.length?[...new Set(up.map(p=>str(p.date).slice(0,7)))].flatMap(m=>[mk('h2',label(m)),box(up.filter(p=>str(p.date).startsWith(m)))]):[box([])]));
@@ -599,7 +599,9 @@ $('nf').onsubmit=async ev=>{
   $('ns').disabled=false;$('ns').textContent='Sign in';
 };
 function restore(){let d;try{d=JSON.parse(store('lw-draft'))}catch{}if(d?.f&&d.who===me.id){fill(d);go(d.f.content?'add':'home')}else{clearForm();go('home')}}
-const refresh=()=>{if(!document.hidden&&ready)load().catch(()=>{})};
+let day=today();
+const newDay=()=>{const t=today();if(t===day)return;const o=day.slice(0,7),m=t.slice(0,7);day=t;if(pmonth===o)pmonth=m;if(ymonth===o)ymonth=m;mode();render()};   // the app was left open overnight
+const refresh=()=>{if(!document.hidden&&ready){newDay();load().catch(()=>{})}};
 setInterval(refresh,60000);addEventListener('visibilitychange',refresh);
 store('lw-page','');clearForm();go('home');render();token=store('lw-token')||'';
 if(!token)$('nd').showModal();else load(true).then(restore).catch(x=>{if(token)say(x.message,true)});
