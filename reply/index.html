@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>Lonewolf shoot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Lonewolf shoot">
+<meta property="og:description" content="Bata dein, aap aa rahe hain ya nahi">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;125,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f3,#0c0c0d);--card:light-dark(#fff,#19191b);--ink:light-dark(#111113,#f5f5f6);--soft:light-dark(#62626a,#a5a5ae);--line:light-dark(#dfdfe3,#303035);--acc:light-dark(#1d4ed8,#86a8ff);--on:light-dark(#fff,#0c0c0d);--bad:light-dark(#b91c1c,#ff8b85)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:24px 16px 48px;display:grid;gap:16px}h1,p{margin:0}h1{font-size:28px;line-height:1.15;letter-spacing:-.02em}.mark{font-weight:800;font-stretch:125%;font-size:19px}
+.card{background:var(--card);border-radius:16px;padding:16px}dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;text-align:end;font-weight:600;overflow-wrap:anywhere}
+button{font:inherit;font-weight:600;min-height:56px;border:0;border-radius:14px;cursor:pointer;background:var(--card);color:var(--ink)}.go{background:var(--acc);color:var(--on)}button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:grid;gap:6px;font-weight:600}textarea{font:inherit;color:inherit;font-weight:400;min-height:84px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px;width:100%}.soft{color:var(--soft)}.bad{color:var(--bad)}.set{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="mark">LONEWOLF</div>
+<h1 id="h">Khul raha hai</h1>
+<p id="p" class="soft" role="status"></p>
+<div class="card" id="info" hidden><dl id="d"></dl></div>
+<div class="set" id="ask" hidden><button class="go" id="yes">Haan, aa raha hoon</button><button id="no">Nahi aa sakta</button></div>
+<div class="set" id="why" hidden><label for="r">Wajah, agar batana chahein<textarea id="r" maxlength="200"></textarea></label><button class="go" id="send">Jawab bhejein</button><button id="back">Wapas</button></div>
+<button id="change" hidden>Jawab badalna hai</button>
+<button id="retry" hidden>Dobara koshish karein</button>
+</main>
+<script>
+{
+const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',$=i=>document.getElementById(i);
+let last=[];
+const only=(...s)=>{for(const i of ['ask','why','change','retry'])$(i).hidden=!s.includes(i)};
+const say=(h,p='',bad)=>{$('h').textContent=h;$('p').textContent=p;$('p').className=bad?'bad':'soft'};
+async function call(...a){
+  last=a;for(const b of document.querySelectorAll('button'))b.disabled=true;$('p').textContent=a.length?'Bheja ja raha hai':'';
+  try{const r=await fetch(SERVER,{method:'POST',body:JSON.stringify({fn:'cast',a:[location.hash.slice(1),...a]})});draw(await r.json())}
+  catch{say(a.length?'Jawab nahi gaya':'Nahi khula','Internet dekh kar dobara koshish karein.',true);only('retry')}
+  for(const b of document.querySelectorAll('button'))b.disabled=false;
+}
+function draw(x){
+  if(x.error==='gone'){$('info').hidden=true;only();return say('Yeh link ab kaam nahi karta','Lonewolf team se WhatsApp par baat kar lein.')}
+  if(x.error==='many'){only();return say('Jawab kai dafa badla ja chuka hai','Ab Lonewolf team ko WhatsApp par bata dein.')}
+  if(x.error)throw 0;
+  $('d').replaceChildren(...[['Tareekh',x.date.split('-').reverse().join('/')],['Waqt',x.time],['Jagah',x.place],['Kirdar',x.part]].filter(r=>r[1]).flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return[t,d]}));$('info').hidden=false;
+  if(x.over){only();return say('Yeh shoot ho chuka hai','Shukriya, '+x.name+'.')}
+  if(x.out){only();return say('Is shoot ke liye ab zaroorat nahi','Shukriya, '+x.name+'. Koi sawal ho to Lonewolf team se baat kar lein.')}
+  if(x.status==='yes'){only('change');return say('Shukriya, '+x.name,'Aap ka jawab mil gaya: aap aa rahe hain.')}
+  if(x.status==='no'){only('change');return say('Theek hai, '+x.name,'Aap ka jawab mil gaya: aap nahi aa rahe.')}
+  only('ask');say(x.name+', kya aap aa rahe hain?','Aap ka jawab seedha Lonewolf team ko mil jayega.');
+}
+$('yes').onclick=()=>call('yes');$('no').onclick=()=>{only('why');say('Theek hai, aap nahi aa sakte')};$('send').onclick=()=>call('no',$('r').value);$('back').onclick=$('change').onclick=()=>{only('ask');say('Kya aap aa rahe hain?')};$('retry').onclick=()=>call(...last);
+call();
+}
+</script>
+</body>
+</html>

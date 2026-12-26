@@ -42,6 +42,7 @@ main>section,form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{background:var(--card);border-radius:16px;padding:16px;text-align:start;display:grid;gap:2px;align-content:start;font-weight:400}.box strong{font-size:19px}.box b{font-size:17px;margin-top:10px;overflow-wrap:anywhere}.box .tag{justify-self:start;margin-top:8px}
 .pp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;text-align:start;border-radius:0;font-weight:400}.pp+.pp{border-top:1px solid var(--line)}.pp strong,.pp small{display:block;overflow-wrap:anywhere}.pp small{color:var(--soft)}.pp b{flex:none}
 .meter{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;margin-bottom:16px}.meter i{display:block;height:100%;width:0;background:#6fd08a}.two b{display:block;font-size:18px}.two>span+span{text-align:end}
+.cst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0}.cst+.cst{border-top:1px solid var(--line)}.cst small{display:block;color:var(--soft)}.cst button{background:var(--bg);font-size:15px}.cst .go{background:var(--acc);width:auto;min-height:44px}.cst .chips{justify-content:end;align-items:center}
 .amt{text-align:end}.amt .tag{display:inline-block;margin-top:5px}
 .pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0}.pay+.pay{border-top:1px solid var(--line)}.pay small{display:block;color:var(--soft)}.pay button{background:var(--acc);color:var(--on)}
 .msg{background:var(--bg);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}.msg small{display:block;color:var(--soft);white-space:normal}.msg.mine{background:var(--tint)}
@@ -55,6 +56,7 @@ header #team{margin-inline-start:auto}
 <button class="hero open" id="h-open"><span class="soft" id="h-month"></span><span class="tot" id="h-total">Rs 0</span><span class="foot"><b id="h-count">0 shoots</b><span id="h-go"></span></span></button>
 <button class="go" id="h-new">Add a shoot</button>
 <div id="todo" class="card" hidden></div>
+<div id="follow" class="card" hidden></div>
 <div id="reqs" class="card" hidden></div>
 <div id="in-home" class="card" hidden></div>
 <div class="head"><h2>Coming up</h2><button class="link" id="u-all">See all</button></div>
@@ -82,7 +84,7 @@ textarea{min-height:84px;resize:vertical}
 <div id="u-page" style="display:grid;gap:14px"></div>
 </section>
 <section id="s-plan" hidden>
-<h1>Schedule</h1>
+<div class="head" style="margin:0"><h1>Schedule</h1><button class="link" id="to-cast" hidden>Characters</button></div>
 <div class="month"><button id="pprev" aria-label="Previous month">‹</button><h2 id="pname"></h2><button id="pnext" aria-label="Next month">›</button></div>
 <div class="chips scroll" id="p-f"></div>
 <div id="p-list"></div>
@@ -94,6 +96,16 @@ textarea{min-height:84px;resize:vertical}
 <form class="card" id="p-many" novalidate style="display:grid;gap:14px"><h2>Paste a full month</h2>
 <label for="ptxt"><span>Copy the rows from Excel or Google Sheets and paste them here.<br><small>Columns in this order: Date, Person, Content, Topic, Place. Dates are day first, like 05/01/2027.</small></span><textarea id="ptxt" style="min-height:130px"></textarea></label><button class="go">Add all rows</button></form>
 </div>
+</section>
+<section id="s-cast" hidden>
+<div class="head" style="margin:0"><h1>Characters</h1><button class="link" id="c-back">Back</button></div>
+<p class="soft">Everyone you call for videos. Their number is kept for the WhatsApp message only. The app does not show it to anyone.</p>
+<div id="c-list"></div>
+<form class="card" id="c-add" novalidate style="display:grid;gap:14px"><h2>Add a character</h2>
+<label for="cn">Name<input id="cn" maxlength="60" autocomplete="off"></label>
+<label for="cp">WhatsApp number<input id="cp" type="tel" inputmode="tel" maxlength="30" placeholder="0300 1234567" autocomplete="off"></label>
+<label for="ca"><span>About <small>(optional)</small></span><input id="ca" maxlength="120" placeholder="Such as comedy, 25 to 30, own bike" autocomplete="off"></label>
+<button class="go" id="cs">Add character</button></form>
 </section>
 <section id="s-pay" hidden>
 <h1>Payments</h1>
@@ -231,6 +243,7 @@ const TEXT=['content','shoot','type','place','note'],AMT=[...CATS.map(c=>'x-'+c[
 let me=null,token='',owner=false,admin=false,acct=false,ready=false,busy=0,timer,loading=false,sig='';
 let cur=null,photos=[],chosen=[],dateTouched=false;
 const pix=new Map();
+let cast=[],books=[];
 let month=today().slice(0,7),pmonth=month,ymonth=month,yf='All',openId='',who='',tab='home',back='home';
 const people=new Map();let team=[],rowsAll=[],plans=[],appUrl='',pf='All';
 const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec';
@@ -244,11 +257,11 @@ async function api(action,data){
 }
 function say(t,stay){clearTimeout(timer);$('msg').textContent=t||'';$('toast').hidden=!t;if(t&&!stay)timer=setTimeout(()=>say(''),6000)}
 $('tx').onclick=()=>say('');
-const TOP={up:'home',add:'home',month:'months'};
-function go(t){if(acct&&['home','up','plan','add'].includes(t))t='pay';tab=t;for(const n of ['home','up','plan','pay','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+const TOP={cast:'plan',up:'home',add:'home',month:'months'};
+function go(t){if(acct&&['home','up','plan','add'].includes(t))t='pay';tab=t;for(const n of ['home','up','plan','cast','pay','months','month','add','team'])$('s-'+n).hidden=n!==t;for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===(TOP[t]||t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
 for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>go(b.dataset.t);
 const openMonth=(m,from)=>{month=m;who='';back=from;$('where').open=false;render();go('month')};
-$('team').onclick=()=>go('team');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
+$('team').onclick=()=>go('team');$('to-cast').onclick=()=>go('cast');$('c-back').onclick=()=>go('plan');$('h-new').onclick=()=>{back='home';go('add')};$('h-open').onclick=()=>openMonth(today().slice(0,7),'home');$('u-all').onclick=()=>go('up');$('u-back').onclick=()=>go('home');
 $('m-back').onclick=()=>{if(who&&(admin||acct)){who='';render();scrollTo(0,0)}else go(back==='home'?'home':'months')};
 
 /* ---- form ---- */
@@ -363,7 +376,7 @@ function render(){
   if(q)list($('a-list'),a.filter(e=>[e.content,e.shoot,e.place,e.by,e.type,...plats(e)].map(str).join(' ').toLowerCase().includes(q)),'No shoots match this search.');
   const rq=admin?a.filter(e=>e.req&&!e.open):[];$('reqs').hidden=!rq.length;
   $('reqs').replaceChildren(mk('h2','Edit requests'),...rq.map(e=>{const d=mk('div',null,'req'),act=mk('div',null,'act'),no=mk('button','Reject'),ok=mk('button','Allow edit','go');d.append(mk('strong',str(e.by)+': '+name(e)+', '+rs(sumOf(e))),mk('p',str(e.req),'soft'));no.onclick=()=>change('decide',{id:e.id,allow:false},'Request rejected. The shoot stays locked.');ok.onclick=()=>change('decide',{id:e.id,allow:true},str(e.by)+' can now edit this shoot once.');act.append(no,ok);d.append(act);return d}));
-  drawTeam(a);drawPlans();drawMonths();drawMonth();drawPay();drawInbox();
+  drawTeam(a);drawPlans();drawMonths();drawMonth();drawPay();drawInbox();drawCast();
 }
 /* ---- payments ---- */
 const stepY=n=>{const d=new Date(+ymonth.slice(0,4),+ymonth.slice(5)-1+n,1);ymonth=d.getFullYear()+'-'+pad(d.getMonth()+1);drawPay()};
@@ -425,7 +438,7 @@ $('dlg').addEventListener('close',()=>openId='');
 /* Deletes the whole event: the saved shoot, its receipts and its place on the schedule. */
 function dropEvent(e,p){
   const D=$('det'),y=mk('button','Delete event','alt del'),c=mk('button','Cancel','go'),t=e?name(e):str(p.content),n=e?.photos?.length;
-  D.replaceChildren(mk('h1','Delete '+t+'?'),mk('p',(e?'The saved shoot of '+rs(sumOf(e))+(n?', its receipts':'')+(e.pays?.length?', its payment record':'')+(e.msgs?.length?', its messages':'')+(p?' and its place on the schedule':'')+' will be deleted':'It will be removed from the schedule')+' for everyone. This cannot be undone.','soft'),y,c);
+  D.replaceChildren(mk('h1','Delete '+t+'?'),mk('p',(e?'The saved shoot of '+rs(sumOf(e))+(n?', its receipts':'')+(e.pays?.length?', its payment record':'')+(e.msgs?.length?', its messages':'')+(p?' and its place on the schedule':'')+' will be deleted':'It will be removed from the schedule'+(p&&ofPlan(p).length?', with its characters':''))+' for everyone. This cannot be undone.','soft'),y,c);
   y.onclick=async()=>{$('dlg').close();if(e&&cur?.id===e.id||p&&cur?.plan===p.id)clearForm();say('Deleting…',true);
     try{if(p)await api('removePlan',{id:p.id});if(e)await api('remove',{id:e.id});await load(true);say(t+' is deleted.')}catch(x){await load(true).catch(()=>{});say(x.message+(me?' Open it and delete it again.':''),true)}};
   c.onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
@@ -433,13 +446,74 @@ function dropEvent(e,p){
 async function change(a,d,ok){say('Saving…',true);try{const x=await api(a,d);if(x.token){token=x.token;store('lw-token',token)}await load(true);say(typeof ok==='function'?ok(x):ok,typeof ok==='function')}catch(x){say(x.message,true)}}
 const addDays=(day,n)=>{const [y,m,d]=day.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
 const state=p=>p.done?(p.late?['Entered late','wait']:['Entered','ok']):p.date<addDays(today(),-1)?['Missed','miss']:p.date<today()?['Last day','wait']:p.date===today()?['Today','']:p.date===addDays(today(),1)?['Tomorrow','']:['Upcoming',''];
+/* ---- characters ---- */
+const ofPlan=p=>books.filter(b=>b.plan===p.id),mains=p=>ofPlan(p).filter(b=>b.kind==='main'),extras=p=>ofPlan(p).filter(b=>b.kind==='extra');
+const live=p=>!p.done&&p.date>=today();
+const bState=b=>b.kind==='out'?['Not coming','miss']:b.kind==='extra'?['Extra','']:b.status==='yes'?['Coming','ok']:b.status==='no'?['Not coming','miss']:b.status==='waiting'?['No reply yet','wait']:['Not asked',''];
+const count=p=>{const m=mains(p);return m.length?m.filter(b=>b.status==='yes').length+' of '+m.length+' coming':''};
+function drawCast(){
+  $('to-cast').hidden=!admin;const f=$('follow');
+  const need=admin?plans.filter(p=>live(p)&&p.date<=addDays(today(),7)&&mains(p).some(b=>b.status!=='yes')):[];f.hidden=!need.length;
+  f.replaceChildren(mk('h2','Characters to follow up'),...need.map(p=>{const b=mk('button',null,'pp'),i=mk('span'),m=mains(p),n=s=>m.filter(b=>b.status===s).length,no=n('no');
+    i.append(mk('strong',str(p.content)),mk('small',dmy(p.date)+': '+[no?no+' not coming':'',n('waiting')?n('waiting')+' no reply yet':'',n('')?n('')+' not asked':''].filter(Boolean).join(', ')));b.append(i,mk('span',count(p),'tag '+(no?'miss':'wait')));b.onclick=()=>showPlan(p);return b}));
+  const c=mk('div',null,cast.length?'card list':'card empty');cast.length?c.append(...cast.map(x=>{const d=mk('div',null,'mem'),t=mk('span'),k=mk('div',null,'chips'),e=mk('button','Edit'),n=books.filter(b=>b.cast===x.id&&b.kind==='main'&&plans.some(p=>p.id===b.plan&&live(p))).length;
+    t.append(mk('strong',x.name),mk('small',[x.about,'number ends in '+x.end,n?shoots(n)+' coming up':''].filter(Boolean).join(', ')));e.onclick=()=>castBox(x);k.append(e);d.append(t,k);return d})):c.textContent=ready?'No characters yet. Add the first one below.':'Loading…';$('c-list').replaceChildren(c);
+}
+$('c-add').onsubmit=async ev=>{ev.preventDefault();$('cs').disabled=true;const n=$('cn').value.trim();await change('saveCast',{name:n,phone:$('cp').value,about:$('ca').value},()=>{$('c-add').reset();return n+' is added.'});$('cs').disabled=false};
+function field(t,id,o){const l=mk('label',t),i=mk('input');l.htmlFor=i.id=id;Object.assign(i,o);l.append(i);return[l,i]}
+/* Runs one action from inside a dialog and shows a problem right there. */
+async function act2(b,a,d,then){const t=b.textContent;b.disabled=true;b.textContent='Saving…';try{const x=await api(a,d);if(a!=='ask')await load(true);then(x)}catch(e){b.disabled=false;b.textContent=t;let p=b.parentNode.querySelector('[role=alert]');if(!p){p=mk('p',null,'del');p.setAttribute('role','alert');b.before(p)}p.textContent=e.message}}
+const open1=(...k)=>{openId='';$('det').replaceChildren(...k);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const again=id=>{const p=plans.find(p=>p.id===id);p?showPlan(p):$('dlg').close()};
+function castBox(x){
+  const [nl,ni]=field('Name','x-n',{value:x.name,maxLength:60}),[pl,pi]=field('New WhatsApp number','x-p',{type:'tel',maxLength:30,placeholder:'Leave empty to keep the one ending in '+x.end}),[al,ai]=field('About','x-a',{value:x.about,maxLength:120}),s=mk('button','Save','go'),d=mk('button','Delete '+x.name,'alt del'),c=mk('button','Cancel','alt');let sure=false;
+  s.onclick=()=>act2(s,'saveCast',{id:x.id,name:ni.value,phone:pi.value,about:ai.value},()=>{$('dlg').close();say('Saved.')});
+  d.onclick=()=>{if(!sure){sure=true;d.textContent='Delete, and take off all coming shoots?';return}act2(d,'removeCast',{id:x.id},()=>{$('dlg').close();say(x.name+' is deleted.')})};c.onclick=()=>$('dlg').close();open1(mk('h1',x.name),nl,pl,al,s,d,c);
+}
+function castCard(p){
+  const all=ofPlan(p),ok=admin&&live(p);if(!all.length&&!ok)return null;
+  const c=mk('div',null,'card'),h=mk('div',null,'head');h.style.margin=0;h.append(mk('h2','Characters'),mk('span',count(p),'tag '+(mains(p).every(b=>b.status==='yes')?'ok':'wait')));if(!mains(p).length)h.lastChild.remove();c.append(h);
+  if(!all.length)c.append(mk('p','Add who should come, and 2 or 3 extras in case someone cannot.','soft'));
+  for(const b of [...mains(p),...extras(p),...all.filter(b=>b.kind==='out')]){
+    const d=mk('div',null,'cst'),i=mk('span'),k=mk('div',null,'chips'),[t,cl]=bState(b);i.append(mk('strong',b.name),mk('small',[b.part,b.time,b.reason].filter(Boolean).join(', ')));k.append(mk('span',t,'tag '+cl));
+    if(ok){const q=mk('button',b.kind==='main'&&b.status==='no'&&extras(p).length?'Call an extra':b.kind==='main'&&b.status!=='yes'&&b.status!=='no'?b.status?'Ask again':'Ask':'Change');if(q.textContent!=='Change')q.className='go';
+      q.onclick=()=>q.textContent==='Change'?bookBox(p,b):b.status==='no'?extraBox(p,b):askBox(p,b);k.append(q);if(q.className){const m=mk('button','More');m.onclick=()=>bookBox(p,b);k.append(m)}}
+    if(ok)k.style.gridColumn='1/-1';d.append(i,k);c.append(d)}
+  if(ok){const a=mk('button','Add a character','alt');a.style.cssText='width:100%;background:var(--bg);margin-top:12px';a.onclick=()=>addBox(p);c.append(a)}
+  return c;
+}
+function addBox(p){
+  const left=cast.filter(x=>!ofPlan(p).some(b=>b.cast===x.id)),bk=mk('button','Back','alt');bk.onclick=()=>again(p.id);
+  if(!left.length){const g=mk('button','Open the character list','go');g.onclick=()=>{$('dlg').close();go('cast')};open1(mk('h1','Add a character'),mk('p',cast.length?'Everyone on your list is already on this shoot. Add a new person to the list first.':'Your character list is empty. Add people there first, then choose them here.','soft'),g,bk);return}
+  const l=mk('label','Character'),se=mk('select'),prev=mains(p).find(b=>b.time);se.id=l.htmlFor='b-c';se.append(...left.map(x=>new Option(x.name+(x.about?' ('+x.about+')':''),x.id)));l.append(se);
+  let kind=mains(p).length&&mains(p).every(b=>b.status==='yes')?'extra':'main';const ch=mk('div',null,'chips'),d=()=>ch.replaceChildren(...[['main','Should come'],['extra','Extra']].map(([k,t])=>chip(t,k===kind,()=>{kind=k;d()})));d();
+  const [rl,ri]=field('Part in the video (optional)','b-r',{maxLength:60}),[tl,ti]=field('Time to come (optional)','b-t',{maxLength:20,placeholder:'4:00 PM',value:prev?prev.time:''}),s=mk('button','Add to shoot','go');
+  s.onclick=()=>act2(s,'book',{plan:p.id,cast:se.value,kind,part:ri.value,time:ti.value},()=>again(p.id));open1(mk('h1','Add a character'),mk('p',str(p.content)+', '+dmy(p.date),'soft'),l,ch,rl,tl,s,bk);
+}
+function askBox(p,b){
+  const l=mk('label','Message'),t=mk('textarea'),g=mk('a','Open WhatsApp','go'),bk=mk('button','Back','alt'),w=mk('p','Getting the message ready…','soft');t.id=l.htmlFor='k-m';t.style.minHeight='250px';l.append(t);
+  g.style.cssText='display:grid;place-content:center;text-decoration:none;font-weight:600;opacity:.5;pointer-events:none';g.target='_blank';g.rel='noopener';bk.onclick=()=>again(p.id);open1(mk('h1',(b.asked?'Ask '+b.name+' again':'Ask '+b.name)),w,l,g,bk);
+  api('ask',{id:b.id}).then(x=>{t.value=x.text;const u=()=>g.href=x.to+'?text='+encodeURIComponent(t.value);u();t.oninput=u;g.style.opacity='';g.style.pointerEvents='';w.textContent='WhatsApp opens with this message. Press Send there. The answer comes into the app by itself.';
+    g.onclick=()=>{api('asked',{id:b.id}).then(()=>load(true)).then(()=>again(p.id)).catch(e=>{w.textContent=e.message})}}).catch(e=>{w.textContent=e.message;w.className='del'});
+}
+function extraBox(p,b){
+  const bk=mk('button','Back','alt');bk.onclick=()=>again(p.id);
+  open1(mk('h1','Who comes instead of '+b.name+'?'),mk('p','The extra gets the same part and time. Then you can send the WhatsApp message.','soft'),...extras(p).map(x=>{const q=mk('button','Call '+x.name,'go');q.onclick=()=>act2(q,'swap',{out:b.id,id:x.id},()=>{const n=books.find(z=>z.id===x.id);n?askBox(p,n):again(p.id)});return q}),bk);
+}
+function bookBox(p,b){
+  const [rl,ri]=field('Part in the video','b-r',{maxLength:60,value:b.part}),[tl,ti]=field('Time to come','b-t',{maxLength:20,placeholder:'4:00 PM',value:b.time}),s=mk('button','Save','go'),bk=mk('button','Back','alt'),de=mk('button','Take off this shoot','alt del'),k=[],B=(t,d)=>{const q=mk('button',t,'alt');q.onclick=()=>act2(q,'setBook',{id:b.id,...d},()=>again(p.id));k.push(q)};
+  if(b.kind==='main'){if(b.status!=='yes')B('Told me: coming',{status:'yes'});if(b.status!=='no')B('Told me: not coming',{status:'no'});B('Make an extra',{kind:'extra'})}else B(b.kind==='out'?'Put back on the shoot':'Should come',{kind:'main'});
+  if(b.kind==='main'&&b.asked){const q=mk('button','Ask on WhatsApp again','alt');q.onclick=()=>askBox(p,b);k.push(q)}
+  s.onclick=()=>act2(s,'setBook',{id:b.id,part:ri.value,time:ti.value},()=>again(p.id));de.onclick=()=>act2(de,'unbook',{id:b.id},()=>again(p.id));bk.onclick=()=>again(p.id);
+  open1(mk('h1',b.name),mk('p',bState(b)[0]+(b.answered?', '+when(b.answered):b.asked?', asked '+when(b.asked):''),'soft'),rl,tl,s,...k,de,bk);
+}
 const act1=p=>p.date>today()?'Add details':p.draft?'Finish and save':'Enter expenses';
 function enter(p){const d=p.draft||{};fill({f:{...Object.fromEntries(AMT.map(i=>[i,''])),...Object.fromEntries(CATS.map(([k])=>['x-'+k,num(d.exp?.[k])?cs(num(d.exp[k])):''])),adv:num(d.adv)?cs(num(d.adv)):'',note:str(d.note),type:str(d.type)||'Café',content:str(d.content)||str(p.content),shoot:d.content!=null?str(d.shoot):str(p.topic),place:str(d.place)||str(p.place),date:p.date},chosen:d.platforms||[],cur:{id:newId(),plan:p.id},dateTouched:true});keep();$('dlg').close();go('add')}
 function planRow(p){
   const b=mk('button',null,'row'),d=mk('span',null,'day'),m=mk('span'),t=mk('span',null,'tags'),[s,c]=state(p);
   d.append(mk('b',str(p.date).slice(8,10)),(MON[+str(p.date).slice(5,7)-1]||'').slice(0,3));
   m.append(mk('strong',str(p.content)),mk('small',[p.topic,p.place,admin?p.name:''].filter(Boolean).map(str).join(' · ')));
-  t.append(mk('span',s,'tag '+c));t.style.marginTop=0;b.append(d,m,t);b.onclick=()=>showPlan(p);return b;
+  t.append(mk('span',s,'tag '+c));t.style.marginTop=0;if(live(p)&&count(p)){const g=mk('span',null,'tags');g.append(mk('span',count(p),'tag '+(mains(p).every(b=>b.status==='yes')?'ok':'wait')));m.append(g)}b.append(d,m,t);b.onclick=()=>showPlan(p);return b;
 }
 function drawPlans(){
   const mine=plans.filter(p=>p.uid===me?.id&&!p.done&&p.date<=addDays(today(),1)&&(p.date>=addDays(today(),-1)||str(p.date).startsWith(today().slice(0,7))));$('todo').hidden=!mine.length;
@@ -458,11 +532,11 @@ $('pprev').onclick=()=>step(-1);$('pnext').onclick=()=>step(1);
 function showPlan(p){
   const D=$('det'),l=mk('dl'),c=mk('div',null,'card'),add=(k,v)=>{if(v)l.append(mk('dt',k),mk('dd',str(v)))};
   add('Status',state(p)[0]);add('Topic',p.topic);add('Date',dmy(p.date));add('Place',p.place);add('Person',p.name);if(!p.done)add('Fill by',dmy(addDays(p.date,1)))
-  c.append(l);D.replaceChildren(mk('h1',str(p.content)),c);
+  openId='';c.append(l);D.replaceChildren(mk('h1',str(p.content)),c);const cc=castCard(p);if(cc)D.append(cc);
   if(p.uid===me.id&&!p.done){const b=mk('button',act1(p),'go');b.onclick=()=>enter(p);D.append(b)}
   if(p.done){const e=rowsAll.find(e=>e.plan===p.id);if(e){const b=mk('button','Open the saved shoot','alt');b.onclick=()=>{$('dlg').close();show(e)};D.append(b)}}
   if(admin){const de=mk('button','Delete event','alt del');de.onclick=()=>dropEvent(rowsAll.find(e=>e.plan===p.id),p);D.append(de)}
-  const cl=mk('button','Close','go');cl.onclick=()=>$('dlg').close();D.append(cl);$('dlg').showModal();$('dlg').scrollTop=0;
+  const cl=mk('button','Close','go');cl.onclick=()=>$('dlg').close();D.append(cl);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
 const added=x=>x.added+(x.added===1?' shoot':' shoots')+' added to the schedule.'+(x.skipped?' '+x.skipped+' already there, skipped.':'');
 $('p-one').onsubmit=async ev=>{ev.preventDefault();const d=$('pd').value;await change('addPlans',{rows:[[d,$('pu').value,$('pc').value,$('pt').value,$('pp').value]]},x=>{if(d)pmonth=d.slice(0,7);$('pc').value=$('pt').value=$('pp').value='';render();return added(x)})};
@@ -574,7 +648,7 @@ $('pdf').onclick=async()=>{
 
 /* ---- sign in and data ---- */
 function setData(x){
-  me=x.me;owner=me.role==='owner';admin=owner||me.role==='admin';acct=me.role==='accountant';team=x.team||[];plans=(x.plans||[]).sort((a,b)=>str(a.date).localeCompare(str(b.date)));appUrl=str(x.appUrl);
+  me=x.me;owner=me.role==='owner';admin=owner||me.role==='admin';acct=me.role==='accountant';team=x.team||[];cast=(x.cast||[]).sort((a,b)=>str(a.name).localeCompare(str(b.name)));books=x.books||[];plans=(x.plans||[]).sort((a,b)=>str(a.date).localeCompare(str(b.date)));appUrl=str(x.appUrl);
   rowsAll=x.items.sort((a,b)=>str(b.date).localeCompare(str(a.date))||str(b.at).localeCompare(str(a.at)));
   people.clear();for(const u of team)people.set(u.id,u.name);
   ready=true;$('me').hidden=false;$('me').textContent=me.name.split(' ')[0];$('picbox').hidden=false;$('save').disabled=busy>0;
@@ -587,7 +661,7 @@ async function load(force){
   if(!token||(loading&&!force))return;loading=true;
   try{const x=await api('load'),k=JSON.stringify(x);if(force||k!==sig){sig=k;setData(x)}}finally{loading=false}
 }
-function signOut(){token='';me=null;ready=false;sig='';rowsAll=[];team=[];plans=[];pix.clear();store('lw-token','');$('me').hidden=$('team').hidden=true;acct=admin=owner=false;$('dlg').close();render();if(!$('nd').open)$('nd').showModal()}
+function signOut(){token='';me=null;ready=false;sig='';rowsAll=[];team=[];plans=[];cast=[];books=[];pix.clear();store('lw-token','');$('me').hidden=$('team').hidden=true;acct=admin=owner=false;$('dlg').close();render();if(!$('nd').open)$('nd').showModal()}
 $('me').onclick=()=>{const D=$('det'),o=mk('button','Sign out','alt del'),c=mk('button','Close','go');D.replaceChildren(mk('h1',me.name),mk('p',me.role[0].toUpperCase()+me.role.slice(1)+'. You stay signed in on this phone. If you sign out, you need your PIN to come back.','soft'),o,c);o.onclick=()=>{store('lw-draft','');signOut();say('')};c.onclick=()=>$('dlg').close();$('dlg').showModal()};
 $('nd').oncancel=e=>e.preventDefault();
 $('nf').onsubmit=async ev=>{
