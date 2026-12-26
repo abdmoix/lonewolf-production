@@ -10,7 +10,7 @@
 <meta property="og:title" content="Luna, Lonewolf">
 <meta property="og:description" content="Tap Yes or No. No typing needed.">
 <meta property="og:image" content="https://lonewolfcast.netlify.app/luna-blue.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;125,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;125,800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#070a12;--card:#121826;--ink:#f4f7fd;--soft:#a7b1c6;--line:#28324a;--acc:#8fa8ff;--on:#fff;--bad:#ff8f88;--go:linear-gradient(170deg,#1f4ce7,#1a40d2 32%,#0b147d);--red:linear-gradient(170deg,#f5313a,#d41420 32%,#780711);--btn:linear-gradient(170deg,#1d2f7d,#101a4b)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Archivo,system-ui,sans-serif}
@@ -22,8 +22,24 @@ button{font:inherit;font-weight:600;min-height:56px;padding:8px 16px;border:0;bo
 .day{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0}.day+.day{border-top:1px solid var(--line)}.day strong,.day small{display:block;line-height:1.3}.day small{color:var(--soft);font-size:15px}.day button{min-width:72px;min-height:52px}
 .days{padding:6px 16px}.link{background:none;color:var(--acc);min-height:44px;padding:0;justify-self:start}.soft{color:var(--soft)}.bad{color:var(--bad)}
 </style>
+<script>
+/* Older phones: the few features this page needs that they do not have. */
+(function(){var A=Array.prototype;if(!A.at)A.at=function(i){return this[i<0?this.length+i:i]};
+if(!Object.fromEntries)Object.fromEntries=function(x){var o={};Array.from(x).forEach(function(e){o[e[0]]=e[1]});return o};
+if(!A.flatMap)A.flatMap=function(f){return A.concat.apply([],this.map(f))};
+[Element,Document,DocumentFragment].forEach(function(C){if(!C.prototype.replaceChildren)C.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)}});
+window.fixDialogs=function(){[].forEach.call(document.querySelectorAll('dialog'),function(d){if(d.showModal)return;var b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:#000b;z-index:49;display:none';d.parentNode.insertBefore(b,d);d.className+=' pd';
+Object.defineProperty(d,'open',{get:function(){return d.hasAttribute('open')}});d.showModal=function(){d.setAttribute('open','');b.style.display='block'};d.close=function(){d.removeAttribute('open');b.style.display='none'}})};
+/* The cover stays until the page is ready, so nobody meets buttons that do nothing. */
+var done=false;window.booted=function(){done=true;var b=document.getElementById('boot');if(b)b.parentNode.removeChild(b)};
+function slow(t){if(done)return;var p=document.getElementById('boot-t'),r=document.getElementById('boot-r');if(p)p.textContent=t;if(r)r.style.display='block'}
+window.addEventListener('error',function(e){if(e.message)slow('This did not open on your phone. Tap Try again. If it stays like this, update iOS or open the link in Safari or Chrome.')});
+setTimeout(function(){slow('This is taking long. Check your internet, then tap Try again.')},15000)})();
+</script>
+<style>dialog:not([open]){display:none}.pd{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;z-index:50;overflow:auto;-webkit-overflow-scrolling:touch}@supports not (inset:0){.chips>*{margin:0 8px 8px 0}.w>*+*,.top>*+*,.head>*+*,.foot>*+*{margin-left:12px}}</style>
 </head>
 <body>
+<div id="boot" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#070a12;color:#f4f7fd;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center"><div style="font-weight:800;font-size:22px">Luna</div><p id="boot-t" role="status" style="margin:14px 0 0;color:#a7b1c6;max-width:320px">Opening</p><button id="boot-r" onclick="location.reload()" style="display:none;margin-top:20px;border:0;border-radius:14px;min-height:54px;padding:8px 28px;font:600 16px system-ui,sans-serif;color:#fff;background:linear-gradient(170deg,#1f4ce7,#1a40d2 32%,#0b147d)">Try again</button></div>
 <main>
 <div class="top"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1=".4" y1="0" x2=".6" y2="1"><stop stop-color="#1f4ce7"/><stop offset=".32" stop-color="#1a40d2"/><stop offset="1" stop-color="#0b147d"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lg)"/><path d="M14 11h20a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H23l-8 7v-7h-1a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4Z" fill="#fff"/><path d="m17.500 21.500 4.500 4.500 8.500-9" fill="none" stroke="#1a40d2" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Luna</strong><small>Lonewolf bot</small></span></div>
 <h1 id="h">Opening</h1>
@@ -38,79 +54,315 @@ button{font:inherit;font-weight:600;min-height:56px;padding:8px 16px;border:0;bo
 <button id="retry" hidden>Try again</button>
 </main>
 <script>
+fixDialogs();
 {
-const SERVER='https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec',$=i=>document.getElementById(i),KEY=location.hash.slice(1),HOME=!KEY,GROUP=HOME||KEY.length===10;
-const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
-const only=(...s)=>{for(const i of ['ask','why','change','retry','names','pick','next'])$(i).hidden=!s.includes(i)};
-const say=(h,p='',bad)=>{$('h').textContent=h;$('p').textContent=p;$('p').className=bad?'bad':'soft'};
-const post=async(...a)=>{const r=await(await fetch(SERVER,{method:'POST',keepalive:true,body:JSON.stringify({fn:'cast',a:[KEY,...a]})})).json();if(r.error==='gone'||r.error==='many'||r.error==='who'||!r.error)return r;throw 0};
-const gone=()=>{$('info').hidden=true;only();say('This link no longer works','Please message the Lonewolf team on WhatsApp.')},many=()=>{only();say('Your answer was changed too many times','Please message the Lonewolf team on WhatsApp.')};
-let again=()=>{};$('retry').onclick=()=>again();
-
-/* The group link: tap a name once, then Yes or No for each day. Every tap saves itself. */
-const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-let g=null,asks=[],bid=null,who=null,ans={},saved={},busy=false,timer=0;
-const day=d=>{const[y,m,n]=d.split('-').map(Number);return[DAY[new Date(Date.UTC(y,m-1,n)).getUTCDay()],n+' '+MON[m-1]]};
-async function open(){
-  if(HOME){let o=null;try{o=JSON.parse(store('lw-me'))}catch{}g={dates:[],names:o&&o.id?[o]:[]};return o&&o.id?choose(o):names()}
-  try{g=await post()}catch{say('This did not open','Check your internet and try again.',true);only('retry');again=open;return}
-  if(g.error)return gone();
-  if(!g.dates.length){only();return say('Nothing to answer right now','Luna will message the group about the next shoot.')}
-  const old=g.names.find(n=>n.id===store('lw-luna'));old?choose(old):names();
-}
-/* The name used last time on this phone stays on top, so nobody has to look for it again. */
-function names(){
-  who=null;ans={};saved={};only('names');say('Who are you?',HOME?g.names.length?'Tap your name, or search for it.':'Type the first letters of your name.':'Tap your name.');const f=$('find'),old=g.names.find(n=>n.id===store('lw-luna'));f.value='';
-  const btn=(n,c,t)=>{const b=mk('button',n.name,c);if(t)b.append(mk('small',t));b.onclick=()=>choose(n);return b};
-  f.oninput=()=>{const t=f.value.trim().toLowerCase(),x=g.names.filter(n=>n.name.toLowerCase().includes(t)&&(t||n!==old)).sort((a,b)=>b.name.toLowerCase().startsWith(t)-a.name.toLowerCase().startsWith(t));$('recent').hidden=!old||!!t;$('list').replaceChildren(...x.map(n=>btn(n)));$('none').hidden=!!x.length||!t};
-  if(HOME){let n=0;f.oninput=()=>{const t=f.value.trim(),me=++n;$('recent').hidden=!old||!!t;$('none').hidden=true;if(t.length<3)return $('list').replaceChildren();setTimeout(async()=>{if(me!==n)return;try{const r=await post('',{find:t});if(me!==n)return;$('list').replaceChildren(...r.names.map(x=>btn(x)));$('none').hidden=!!r.names.length}catch{if(me===n){$('p').textContent='Check your internet and try again.';$('p').className='bad'}}},250)}}
-  $('recent').replaceChildren(...(old?[btn(old,'go','Used last time on this phone')]:[]));f.oninput();
-}
-/* The clean link: Luna first shows a shoot that waits for this person, then the open days. */
-async function me1(n){
-  who=n;ans={};saved={};bid=null;only();say('One second, '+n.name);
-  try{const r=await post(n.id);if(who!==n)return;if(r.error){store('lw-me',null);store('lw-luna',null);g.names=[];return names()}n.name=r.name;store('lw-luna',n.id);store('lw-me',JSON.stringify({id:n.id,name:n.name}));take(r);next()}
-  catch{if(who===n){say('This did not open','Check your internet and try again.',true);only('retry');again=()=>me1(n)}}
-}
-function take(r){g={dates:r.dates,names:[who]};asks=r.asks;saved={...r.saved};ans={...r.saved}}
-const todo=()=>asks.some(a=>a.status==='waiting')||g.dates.some(d=>!ans[d]);
-function next(){const a=asks.find(a=>a.status==='waiting')||!g.dates.length&&asks[0];$('info').hidden=true;if(a){bid=a.id;mine({...a,name:who.name})}else if(g.dates.length)draw();else{only('names');names();say('Nothing to answer right now, '+who0,'Luna will message the group about the next shoot.')}}
-let who0='';$('next').onclick=next;
-function choose(n){if(HOME){who0=n.name;$('info').hidden=true;return me1(n)}who=n;ans={};saved={};store('lw-luna',n.id);draw();const me=n;post(n.id).then(r=>{if(who!==me||r.error)return;saved={...r.saved};ans={...r.saved,...ans};draw()}).catch(()=>{})}
-function draw(){
-  const left=g.dates.filter(d=>!ans[d]).length,wait=g.dates.some(d=>ans[d]&&ans[d]!==saved[d]);only('pick');
-  left?say(who.name+', which days can you come?','Tap Yes or No. It saves by itself.'):wait?say('Saving','One second.'):say('Done, thank you '+who.name,'You can close this page now.');
-  $('all').hidden=g.dates.length<2||left<g.dates.length;
-  $('days').replaceChildren(...g.dates.map(d=>{const r=mk('div',null,'day'),t=mk('span'),[w,x]=day(d);t.append(mk('strong',w),mk('small',x));r.append(t,...[['yes','Yes'],['no','No']].map(([v,l])=>{const b=mk('button',l,v);b.setAttribute('aria-pressed',ans[d]===v);b.setAttribute('aria-label',l+', '+w+' '+x);b.onclick=()=>{ans[d]=v;draw();$('days').querySelector(`[aria-label="${l}, ${w} ${x}"]`).focus({preventScroll:true});later()};return b}));return r}));
-}
-function later(){clearTimeout(timer);timer=setTimeout(send,g.dates.every(d=>ans[d])?50:700)}
-async function send(){
-  if(busy)return later();const me=who,out={};for(const d in ans)if(ans[d]!==saved[d])out[d]=ans[d];if(!me||!Object.keys(out).length)return;busy=true;
-  try{const r=await post(me.id,HOME?{days:out}:out);busy=false;if(who!==me)return;if(r.error==='gone')return gone();if(r.error==='many')return many();if(r.error)return names();saved={...r.saved};draw()}
-  catch{busy=false;if(who===me){draw();say('Not saved yet','Check your internet and try again.',true);$('retry').hidden=false;again=()=>{draw();send()}}}
-}
-addEventListener('pagehide',()=>{if(GROUP&&who&&!busy)send()});
-$('all').onclick=()=>{for(const d of g.dates)ans[d]='yes';draw();later()};$('other').onclick=names;
-
-/* The personal link: one tap to confirm one shoot. */
-async function call(...a){
-  again=()=>call(...a);for(const b of document.querySelectorAll('button'))b.disabled=true;$('p').textContent=a.length?'Sending':'';
-  try{if(HOME){const r=await post(who.id,{book:bid,ans:a[0],why:a[1]});if(!r.error)take(r);mine(r.error?r:{...asks.find(x=>x.id===bid),name:who.name});if(!r.error&&todo())$('next').hidden=false}else mine(await post(...a))}catch{say(a.length?'Your answer was not sent':'This did not open','Check your internet and try again.',true);only('retry')}
-  for(const b of document.querySelectorAll('button'))b.disabled=false;
-}
-function mine(x){
-  if(x.error==='gone')return gone();if(x.error==='many')return many();if(x.error)throw 0;
-  $('d').replaceChildren(...[['Date',day(x.date).join(', ')],['Time',x.time],['Place',x.place],['Role',x.part]].filter(r=>r[1]).flatMap(([k,v])=>[mk('dt',k),mk('dd',v)]));$('info').hidden=false;
-  if(x.over){only();return say('This shoot is over','Thank you, '+x.name+'.')}
-  if(x.out){only();return say('This shoot is already covered','Thank you, '+x.name+'. For any question, message the Lonewolf team.')}
-  if(x.status==='yes'){only('change');return say('Done, thank you '+x.name,'You are coming. You can close this page now.')}
-  if(x.status==='no'){only('change');return say('Thank you, '+x.name,'The team knows you cannot come.')}
-  only('ask');say(x.name+', can you make it?','One tap is enough.');
-}
-$('yes').onclick=()=>call('yes');$('no').onclick=()=>{only('why');say('What is the reason?','Tap one to send your answer.')};
-$('why').append(...['I have other work','I am out of the city','I could come on another date','I prefer not to say'].map((t,i)=>{const b=mk('button',t);b.onclick=()=>call('no',i<3?t:'');return b}),(()=>{const b=mk('button','Back','link');b.onclick=$('change').onclick=()=>{only('ask');say('Can you make it?','One tap is enough.')};return b})());
-GROUP?open():call();
+  let names2 = function() {
+    who = null;
+    ans = {};
+    saved = {};
+    only("names");
+    say("Who are you?", HOME ? g.names.length ? "Tap your name, or search for it." : "Type the first letters of your name." : "Tap your name.");
+    const f = $("find"), old = g.names.find((n) => n.id === store("lw-luna"));
+    f.value = "";
+    const btn = (n, c, t) => {
+      const b = mk("button", n.name, c);
+      if (t) b.append(mk("small", t));
+      b.onclick = () => choose2(n);
+      return b;
+    };
+    f.oninput = () => {
+      const t = f.value.trim().toLowerCase(), x = g.names.filter((n) => n.name.toLowerCase().includes(t) && (t || n !== old)).sort((a, b) => b.name.toLowerCase().startsWith(t) - a.name.toLowerCase().startsWith(t));
+      $("recent").hidden = !old || !!t;
+      $("list").replaceChildren(...x.map((n) => btn(n)));
+      $("none").hidden = !!x.length || !t;
+    };
+    if (HOME) {
+      let n = 0;
+      f.oninput = () => {
+        const t = f.value.trim(), me = ++n;
+        $("recent").hidden = !old || !!t;
+        $("none").hidden = true;
+        if (t.length < 3) return $("list").replaceChildren();
+        setTimeout(async () => {
+          if (me !== n) return;
+          try {
+            const r = await post("", { find: t });
+            if (me !== n) return;
+            $("list").replaceChildren(...r.names.map((x) => btn(x)));
+            $("none").hidden = !!r.names.length;
+          } catch (e) {
+            if (me === n) {
+              $("p").textContent = "Check your internet and try again.";
+              $("p").className = "bad";
+            }
+          }
+        }, 250);
+      };
+    }
+    $("recent").replaceChildren(...old ? [btn(old, "go", "Used last time on this phone")] : []);
+    f.oninput();
+  }, take2 = function(r) {
+    g = { dates: r.dates, names: [who] };
+    asks = r.asks;
+    saved = { ...r.saved };
+    ans = { ...r.saved };
+  }, next2 = function() {
+    const a = asks.find((a2) => a2.status === "waiting") || !g.dates.length && asks[0];
+    $("info").hidden = true;
+    if (a) {
+      bid = a.id;
+      mine2({ ...a, name: who.name });
+    } else if (g.dates.length) draw2();
+    else {
+      only("names");
+      names2();
+      say("Nothing to answer right now, " + who0, "Luna will message the group about the next shoot.");
+    }
+  }, choose2 = function(n) {
+    if (HOME) {
+      who0 = n.name;
+      $("info").hidden = true;
+      return me1(n);
+    }
+    who = n;
+    ans = {};
+    saved = {};
+    store("lw-luna", n.id);
+    draw2();
+    const me = n;
+    post(n.id).then((r) => {
+      if (who !== me || r.error) return;
+      saved = { ...r.saved };
+      ans = { ...r.saved, ...ans };
+      draw2();
+    }).catch(() => {
+    });
+  }, draw2 = function() {
+    const left = g.dates.filter((d) => !ans[d]).length, wait = g.dates.some((d) => ans[d] && ans[d] !== saved[d]);
+    only("pick");
+    left ? say(who.name + ", which days can you come?", "Tap Yes or No. It saves by itself.") : wait ? say("Saving", "One second.") : say("Done, thank you " + who.name, "You can close this page now.");
+    $("all").hidden = g.dates.length < 2 || left < g.dates.length;
+    $("days").replaceChildren(...g.dates.map((d) => {
+      const r = mk("div", null, "day"), t = mk("span"), [w, x] = day(d);
+      t.append(mk("strong", w), mk("small", x));
+      r.append(t, ...[["yes", "Yes"], ["no", "No"]].map(([v, l]) => {
+        const b = mk("button", l, v);
+        b.setAttribute("aria-pressed", ans[d] === v);
+        b.setAttribute("aria-label", l + ", " + w + " " + x);
+        b.onclick = () => {
+          ans[d] = v;
+          draw2();
+          $("days").querySelector(`[aria-label="${l}, ${w} ${x}"]`).focus({ preventScroll: true });
+          later2();
+        };
+        return b;
+      }));
+      return r;
+    }));
+  }, later2 = function() {
+    clearTimeout(timer);
+    timer = setTimeout(send, g.dates.every((d) => ans[d]) ? 50 : 700);
+  }, mine2 = function(x) {
+    if (x.error === "gone") return gone();
+    if (x.error === "many") return many();
+    if (x.error) throw 0;
+    $("d").replaceChildren(...[["Date", day(x.date).join(", ")], ["Time", x.time], ["Place", x.place], ["Role", x.part]].filter((r) => r[1]).flatMap(([k, v]) => [mk("dt", k), mk("dd", v)]));
+    $("info").hidden = false;
+    if (x.over) {
+      only();
+      return say("This shoot is over", "Thank you, " + x.name + ".");
+    }
+    if (x.out) {
+      only();
+      return say("This shoot is already covered", "Thank you, " + x.name + ". For any question, message the Lonewolf team.");
+    }
+    if (x.status === "yes") {
+      only("change");
+      return say("Done, thank you " + x.name, "You are coming. You can close this page now.");
+    }
+    if (x.status === "no") {
+      only("change");
+      return say("Thank you, " + x.name, "The team knows you cannot come.");
+    }
+    only("ask");
+    say(x.name + ", can you make it?", "One tap is enough.");
+  };
+  var names = names2, take = take2, next = next2, choose = choose2, draw = draw2, later = later2, mine = mine2;
+  const SERVER = "https://script.google.com/macros/s/AKfycbxf75DecqhLW_B4ExWpnfYfxj8DXhwmLO6GdFxYxVtLCOoVXT287dGpfc5xE-0jNDk/exec", $ = (i) => document.getElementById(i), KEY = location.hash.slice(1), HOME = !KEY, GROUP = HOME || KEY.length === 10;
+  const mk = (t, x, c) => {
+    const e = document.createElement(t);
+    if (x != null) e.textContent = x;
+    if (c) e.className = c;
+    return e;
+  };
+  const store = (k, v) => {
+    try {
+      return v === void 0 ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    } catch (e) {
+      return null;
+    }
+  };
+  const only = (...s) => {
+    for (const i of ["ask", "why", "change", "retry", "names", "pick", "next"]) $(i).hidden = !s.includes(i);
+  };
+  const say = (h, p = "", bad) => {
+    $("h").textContent = h;
+    $("p").textContent = p;
+    $("p").className = bad ? "bad" : "soft";
+  };
+  const post = async (...a) => {
+    const r = await (await fetch(SERVER, { method: "POST", keepalive: true, body: JSON.stringify({ fn: "cast", a: [KEY, ...a] }) })).json();
+    if (r.error === "gone" || r.error === "many" || r.error === "who" || !r.error) return r;
+    throw 0;
+  };
+  const gone = () => {
+    $("info").hidden = true;
+    only();
+    say("This link no longer works", "Please message the Lonewolf team on WhatsApp.");
+  }, many = () => {
+    only();
+    say("Your answer was changed too many times", "Please message the Lonewolf team on WhatsApp.");
+  };
+  let again = () => {
+  };
+  $("retry").onclick = () => again();
+  const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  let g = null, asks = [], bid = null, who = null, ans = {}, saved = {}, busy = false, timer = 0;
+  const day = (d) => {
+    const [y, m, n] = d.split("-").map(Number);
+    return [DAY[new Date(Date.UTC(y, m - 1, n)).getUTCDay()], n + " " + MON[m - 1]];
+  };
+  async function open() {
+    if (HOME) {
+      let o = null;
+      try {
+        o = JSON.parse(store("lw-me"));
+      } catch (e) {
+      }
+      g = { dates: [], names: o && o.id ? [o] : [] };
+      return o && o.id ? choose2(o) : names2();
+    }
+    try {
+      g = await post();
+    } catch (e) {
+      say("This did not open", "Check your internet and try again.", true);
+      only("retry");
+      again = open;
+      return;
+    }
+    if (g.error) return gone();
+    if (!g.dates.length) {
+      only();
+      return say("Nothing to answer right now", "Luna will message the group about the next shoot.");
+    }
+    const old = g.names.find((n) => n.id === store("lw-luna"));
+    old ? choose2(old) : names2();
+  }
+  async function me1(n) {
+    who = n;
+    ans = {};
+    saved = {};
+    bid = null;
+    only();
+    say("One second, " + n.name);
+    try {
+      const r = await post(n.id);
+      if (who !== n) return;
+      if (r.error) {
+        store("lw-me", null);
+        store("lw-luna", null);
+        g.names = [];
+        return names2();
+      }
+      n.name = r.name;
+      store("lw-luna", n.id);
+      store("lw-me", JSON.stringify({ id: n.id, name: n.name }));
+      take2(r);
+      next2();
+    } catch (e) {
+      if (who === n) {
+        say("This did not open", "Check your internet and try again.", true);
+        only("retry");
+        again = () => me1(n);
+      }
+    }
+  }
+  const todo = () => asks.some((a) => a.status === "waiting") || g.dates.some((d) => !ans[d]);
+  let who0 = "";
+  $("next").onclick = next2;
+  async function send() {
+    if (busy) return later2();
+    const me = who, out = {};
+    for (const d in ans) if (ans[d] !== saved[d]) out[d] = ans[d];
+    if (!me || !Object.keys(out).length) return;
+    busy = true;
+    try {
+      const r = await post(me.id, HOME ? { days: out } : out);
+      busy = false;
+      if (who !== me) return;
+      if (r.error === "gone") return gone();
+      if (r.error === "many") return many();
+      if (r.error) return names2();
+      saved = { ...r.saved };
+      draw2();
+    } catch (e) {
+      busy = false;
+      if (who === me) {
+        draw2();
+        say("Not saved yet", "Check your internet and try again.", true);
+        $("retry").hidden = false;
+        again = () => {
+          draw2();
+          send();
+        };
+      }
+    }
+  }
+  addEventListener("pagehide", () => {
+    if (GROUP && who && !busy) send();
+  });
+  $("all").onclick = () => {
+    for (const d of g.dates) ans[d] = "yes";
+    draw2();
+    later2();
+  };
+  $("other").onclick = names2;
+  async function call(...a) {
+    again = () => call(...a);
+    for (const b of document.querySelectorAll("button")) b.disabled = true;
+    $("p").textContent = a.length ? "Sending" : "";
+    try {
+      if (HOME) {
+        const r = await post(who.id, { book: bid, ans: a[0], why: a[1] });
+        if (!r.error) take2(r);
+        mine2(r.error ? r : { ...asks.find((x) => x.id === bid), name: who.name });
+        if (!r.error && todo()) $("next").hidden = false;
+      } else mine2(await post(...a));
+    } catch (e) {
+      say(a.length ? "Your answer was not sent" : "This did not open", "Check your internet and try again.", true);
+      only("retry");
+    }
+    for (const b of document.querySelectorAll("button")) b.disabled = false;
+  }
+  $("yes").onclick = () => call("yes");
+  $("no").onclick = () => {
+    only("why");
+    say("What is the reason?", "Tap one to send your answer.");
+  };
+  $("why").append(...["I have other work", "I am out of the city", "I could come on another date", "I prefer not to say"].map((t, i) => {
+    const b = mk("button", t);
+    b.onclick = () => call("no", i < 3 ? t : "");
+    return b;
+  }), (() => {
+    const b = mk("button", "Back", "link");
+    b.onclick = $("change").onclick = () => {
+      only("ask");
+      say("Can you make it?", "One tap is enough.");
+    };
+    return b;
+  })());
+  GROUP ? open() : call();
+  booted();
 }
 </script>
 </body>
